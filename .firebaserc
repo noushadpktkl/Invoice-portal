@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "polster-2k25"
+  },
+  "targets": {
+    "polster-2k25": {
+      "hosting": {
+        "pollster-admin": [
+          "pollster-admin-portal"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
