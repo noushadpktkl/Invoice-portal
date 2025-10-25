@@ -174,15 +174,28 @@ class InvoiceFormProvider extends ChangeNotifier {
   final TextEditingController addressController = TextEditingController();
 
   String? _selectedAppName;
+  Color? _selectedAppColor;
   String? _selectedPlan;
   int? _selectedPlanAmount;
 
 
-  final List<String> appNames = [
-    'Polster',
-    'WinWard',
-    'Vote Plus',
-    'Vote Mithra',
+  final List<AppModel> appList = [
+    AppModel(
+      appName: 'Pollster',
+      appColor: Color(0xff016E57),
+    ),
+    AppModel(
+      appName: 'Win Ward',
+      appColor: Color(0xff23024E),
+    ),
+    AppModel(
+      appName: 'Vote Pulse',
+      appColor: Color(0xffE22938),
+    ),
+    AppModel(
+      appName: 'Vote Mitra',
+      appColor: Color(0xffF76F00),
+    ),
   ];
 
 
@@ -210,10 +223,12 @@ class InvoiceFormProvider extends ChangeNotifier {
 
 
   String? get selectedAppName => _selectedAppName;
+  Color? get selectedAppColor => _selectedAppColor;
   String? get selectedPlan => _selectedPlan;
 
-  void setAppName(String? value) {
-    _selectedAppName = value;
+  void setAppName(String? name,Color? color) {
+    _selectedAppName = name;
+    _selectedAppColor = color;
     notifyListeners();
   }
 
@@ -239,6 +254,8 @@ class InvoiceFormProvider extends ChangeNotifier {
   }) async {
     final SharedPreferences pref = await SharedPreferences.getInstance();
     String? userId = pref.getString("id");
+    String? userName = pref.getString("name");
+    String? userPhone = pref.getString("phone");
 
     try {
       setInvoiceGeneratingLoading(true);
@@ -263,14 +280,15 @@ class InvoiceFormProvider extends ChangeNotifier {
         amount: _selectedPlanAmount ?? 0,
         gst: gst,
         totalAmount: totalAmount,
-        addedBy: isEdit
-            ? (existingInvoice!.addedBy ?? userId)
-            : userId,
-        addedTime: isEdit
-            ? (existingInvoice!.addedTime ?? now)
-            : now,
+        addedBy: isEdit ? (existingInvoice!.addedBy ?? userId) : userId,
+        addedByName: isEdit ? (existingInvoice!.addedByName ?? userName) : userName,
+        addedByPhone: isEdit ? (existingInvoice!.addedByPhone ?? userPhone) : userPhone,
+        addedTime: isEdit ? (existingInvoice!.addedTime ?? now) : now,
         editedBy: isEdit ? userId : null,
+        editedByName: isEdit ? userName : null,
+        editedByPhone: isEdit ? userPhone : null,
         editedTime: isEdit ? now : null,
+        appColor: _selectedAppColor,
       );
 
       // Update local list

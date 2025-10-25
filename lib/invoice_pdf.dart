@@ -8,7 +8,7 @@ import 'package:printing/printing.dart';
 import 'invoice_model.dart';
 
 class InvoicePdfGenerator {
-  /// ✅ 1️⃣ Generate the PDF and return Uint8List (bytes)
+  ///  Generate the PDF and return Uint8List (bytes)
   static Future<Uint8List> generateOnly(InvoiceModel invoice) async {
     final pdf = pw.Document();
 

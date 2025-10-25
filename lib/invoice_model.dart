@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
 class InvoiceModel {
   final String id;
@@ -14,8 +16,12 @@ class InvoiceModel {
   final Timestamp? addedTime;
   final Timestamp? editedTime;
   final String? addedBy;
+  final String? addedByName;
+  final String? addedByPhone;
   final String? editedBy;
-
+  final String? editedByName;
+  final String? editedByPhone;
+  final Color? appColor;
 
   InvoiceModel({
     required this.id,
@@ -24,16 +30,20 @@ class InvoiceModel {
     required this.address,
     this.app,
     this.plan,
-    required this.amount,
-    required this.totalAmount,
-    required this.gst,
+    this.amount,
+    this.totalAmount,
+    this.gst,
     this.addedTime,
     this.editedTime,
     this.addedBy,
+    this.addedByName,
+    this.addedByPhone,
     this.editedBy,
+    this.editedByName,
+    this.editedByPhone,
+    this.appColor,
   });
 
-  // Convert InvoiceModel to Map
   Map<String, dynamic> toMap() {
     return {
       'ID': id,
@@ -48,11 +58,16 @@ class InvoiceModel {
       'ADDED_TIME': addedTime ?? FieldValue.serverTimestamp(),
       'EDITED_TIME': editedTime ?? FieldValue.serverTimestamp(),
       'ADDED_BY': addedBy,
-      'EDITED_BY': addedBy,
+      'ADDED_BY_NAME': addedByName,
+      'ADDED_BY_PHONE': addedByPhone,
+      'EDITED_BY': editedBy,
+      'EDITED_BY_NAME': editedByName,
+      'EDITED_BY_PHONE': editedByPhone,
+      // 🔹 Store color as an integer (for Firestore compatibility)
+      'APP_COLOR': appColor != null ? appColor!.value : null,
     };
   }
 
-  // Convert Map to InvoiceModel
   factory InvoiceModel.fromMap(Map<String, dynamic> map) {
     return InvoiceModel(
       id: map['ID'] ?? '',
@@ -64,13 +79,20 @@ class InvoiceModel {
       amount: map['AMOUNT'] ?? 0,
       totalAmount: map['TOTAL_AMOUNT'] ?? 0,
       gst: map['GST'] ?? 0,
-      addedTime: map['ADDED_TIME'],
-      editedTime: map['EDITED_TIME'],
-      addedBy: map['ADDED_BY']??'',
-      editedBy: map['EDITED_BY']??'',
+      addedTime: map['ADDED_TIME'] is Timestamp ? map['ADDED_TIME'] : null,
+      editedTime: map['EDITED_TIME'] is Timestamp ? map['EDITED_TIME'] : null,
+      addedBy: map['ADDED_BY'],
+      addedByName: map['ADDED_BY_NAME'],
+      addedByPhone: map['ADDED_BY_PHONE'],
+      editedBy: map['EDITED_BY'],
+      editedByName: map['EDITED_BY_NAME'],
+      editedByPhone: map['EDITED_BY_PHONE'],
+      // 🔹 Convert color integer back to Color
+      appColor: map['APP_COLOR'] != null ? Color(map['APP_COLOR']) : null,
     );
   }
 }
+
 
 
 

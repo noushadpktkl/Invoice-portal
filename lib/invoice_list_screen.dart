@@ -57,14 +57,23 @@ class InvoiceListScreen extends StatelessWidget {
                       buttonHeight: 50,
                       popUpTitle: false,
                       title: 'App Name',
-                      items: ['All Apps', ...provider.appNames],
+                      // 👇 Build list dynamically from AppModel list
+                      items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
                       onItemSelected: (value) {
-                        provider.setAppNameFilter(value == 'All Apps' ? null : value);
+                        if (value == 'All Apps') {
+                          provider.setAppNameFilter(null);
+                        } else {
+                          final selectedApp = provider.appList.firstWhere(
+                                (app) => app.appName == value,
+                          );
+                          provider.setAppNameFilter(selectedApp.appName,);
+                        }
                       },
                       selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
                       showCheckmark: true,
                       label: 'Select App',
                     ),
+
                     const SizedBox(width: 16),
                     // Plan Filter
                     CommonDropdownPopup(
