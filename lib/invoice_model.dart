@@ -8,8 +8,8 @@ class InvoiceModel {
   final String address;
   final String? app;
   final String? plan;
-  final int? amount;
-  final int? totalAmount;
+  final double? amount;
+  final double? totalAmount;
   final int? gst;
   final Timestamp? addedTime;
   final Timestamp? editedTime;
@@ -81,8 +81,8 @@ class InvoiceModel {
 
 class PlanModel {
   final String id;
-  final int originalAmount;
-  final int planAmount;
+  final double originalAmount;
+  final double planAmount;
   final int planIndex;
   final int planOrder;
   final String planName;
@@ -101,7 +101,7 @@ class PlanModel {
   });
 
   factory PlanModel.fromMap(String id, Map<String, dynamic> map) {
-    // Safely extract plan features
+    // ✅ Safely extract plan features
     final Map<String, bool> features = {};
     if (map['PLAN_FEATURES'] != null && map['PLAN_FEATURES'] is Map) {
       (map['PLAN_FEATURES'] as Map).forEach((key, value) {
@@ -109,22 +109,31 @@ class PlanModel {
       });
     }
 
+    // ✅ Helper function to safely parse any numeric value to double
+    double parseToDouble(dynamic value) {
+      if (value is int) return value.toDouble();
+      if (value is double) return value;
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
     return PlanModel(
       id: id,
-      originalAmount: map['ORIGINAL_AMOUNT'] is int
-          ? map['ORIGINAL_AMOUNT']
-          : int.tryParse(map['ORIGINAL_AMOUNT']?.toString() ?? '0') ?? 0,
-      planAmount: map['PLAN_AMOUNT'] is int
-          ? map['PLAN_AMOUNT']
-          : int.tryParse(map['PLAN_AMOUNT']?.toString() ?? '0') ?? 0,
-      planIndex: map['PLAN_INDEX'] ?? 0,
-      planOrder: map['PLAN_ORDER'] ?? 0,
+      originalAmount: parseToDouble(map['ORIGINAL_AMOUNT']),
+      planAmount: parseToDouble(map['PLAN_AMOUNT']),
+      planIndex: map['PLAN_INDEX'] is int
+          ? map['PLAN_INDEX']
+          : int.tryParse(map['PLAN_INDEX']?.toString() ?? '0') ?? 0,
+      planOrder: map['PLAN_ORDER'] is int
+          ? map['PLAN_ORDER']
+          : int.tryParse(map['PLAN_ORDER']?.toString() ?? '0') ?? 0,
       planName: map['PLAN_NAME']?.toString() ?? '',
       status: map['STATUS']?.toString() ?? 'ACTIVE',
       planFeatures: features,
     );
   }
 }
+
 
 
 //////////////////////////////////////////////////////////////////
