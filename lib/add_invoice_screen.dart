@@ -215,19 +215,38 @@ class AddInvoiceForm extends StatelessWidget {
                                   return ElevatedButton(
                                     onPressed: provider.isInvoiceGeneratingLoading
                                         ? null
-                                        : () {
+                                        : () async {
                                       if (formKey.currentState!.validate()) {
-                                        final paymentId = "PP${DateTime.now().microsecondsSinceEpoch}";
-                                        double planAmount = double.tryParse(provider.selectedPlan!.planAmount.toString().substring(1)) ?? 0.0;
-                                        double taxAmount = planAmount * 0.18; // 18% tax
-                                        double totalAmount = planAmount + taxAmount;
-
-                                        paymentPro.submitAttempt(paymentId: paymentId,
-                                            taxAmount: taxAmount, totalAmount: totalAmount,
-                                            name: provider.nameController.text,
-                                            phone: provider.phoneController.text,
-                                          plan: provider.selectedPlan!,
-                                            );
+                                    //     final paymentId = "PP${DateTime.now().microsecondsSinceEpoch}";
+                                    //     double planAmount = double.tryParse(provider.selectedPlan!.planAmount.toString().substring(1)) ?? 0.0;
+                                    //     double taxAmount = planAmount * 0.18; // 18% tax
+                                    //     double totalAmount = planAmount + taxAmount;
+                                    //
+                                    // bool attempt=await    paymentPro.submitAttempt(paymentId: paymentId,
+                                    //         taxAmount: taxAmount, totalAmount: totalAmount,
+                                    //         name: provider.nameController.text,
+                                    //         phone: provider.phoneController.text,
+                                    //       plan: provider.selectedPlan!,
+                                    //         );
+                                    //
+                                    // if(attempt){
+                                    //   paymentPro.startPaymentOld(
+                                    //     context,
+                                    //       totalAmount.toString(),
+                                    //       paymentId,
+                                    //     provider.nameController.text,
+                                    //     provider.phoneController.text,
+                                    //     provider.selectedPlan!.planName,
+                                    //     "Panchayath",
+                                    //     "ward",
+                                    //
+                                    //
+                                    //
+                                    //
+                                    //   );
+                                    //
+                                    //
+                                    // }
 
 
                                         provider.generateInvoice(

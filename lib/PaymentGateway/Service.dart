@@ -85,8 +85,10 @@ class EasebuzzPaymentService {
         },
       );
 
+      print(response);
+      print("rgjhfkdsk");
       if (response.statusCode == 200) {
-        print("ddddddddddddddd ${response.body}");
+        print("dddddddddddddddjrelgkf;wdls ${response.body}");
         print("eeegggggggggg ${json.decode(response.body)}");
         return json.decode(response.body);
       } else {

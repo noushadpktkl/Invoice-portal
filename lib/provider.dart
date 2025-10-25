@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:positron_invoice_portal/login_screen.dart';
+import 'package:positron_invoice_portal/view/grouping/grouping_portal.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -120,7 +121,7 @@ class InvoiceFormProvider extends ChangeNotifier {
   ////////////////////////////////////////////////////////////////
 
 
- Future<void> userAuthorizedWithToken(String tokenId, BuildContext context) async {
+ Future<void> userAuthorizedWithToken(String tokenId, BuildContext context,{String? fromPage}) async {
 
     print(tokenId);
     print("pkjevnkejfbvkjfehoneNumber");
@@ -149,10 +150,17 @@ class InvoiceFormProvider extends ChangeNotifier {
           await fetchInvoices(); // Initial load
           await fetchPlans();
 
-
-          // Navigate to InvoiceListScreen
-          Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (_) => InvoiceListScreen()));
+         if(fromPage=='invoice') {
+           // Navigate to InvoiceListScreen
+           Navigator.pushReplacement(
+               context, MaterialPageRoute(builder: (_) => InvoiceListScreen()));
+         }else if(fromPage=='grouping'){
+           Navigator.pushReplacement(
+               context, MaterialPageRoute(builder: (_) => GroupingPortal()));
+         }else{
+           Navigator.pushReplacement(
+               context, MaterialPageRoute(builder: (_) => InvoiceListScreen()));
+         }
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
