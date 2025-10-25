@@ -210,50 +210,53 @@ class AddInvoiceForm extends StatelessWidget {
                             child: SizedBox(
                               width: width / 5,
                               height: 50,
-                              child: Consumer2<InvoiceFormProvider,PaymentProvider>(
-                                builder: (context, provider,paymentPro, _) {
+                              child: Consumer<InvoiceFormProvider>(
+                                builder: (context, provider, _) {
                                   return ElevatedButton(
                                     onPressed: provider.isInvoiceGeneratingLoading
                                         ? null
                                         : () async {
                                       if (formKey.currentState!.validate()) {
-                                    //     final paymentId = "PP${DateTime.now().microsecondsSinceEpoch}";
-                                    //     double planAmount = double.tryParse(provider.selectedPlan!.planAmount.toString().substring(1)) ?? 0.0;
-                                    //     double taxAmount = planAmount * 0.18; // 18% tax
-                                    //     double totalAmount = planAmount + taxAmount;
-                                    //
-                                    // bool attempt=await    paymentPro.submitAttempt(paymentId: paymentId,
-                                    //         taxAmount: taxAmount, totalAmount: totalAmount,
-                                    //         name: provider.nameController.text,
-                                    //         phone: provider.phoneController.text,
-                                    //       plan: provider.selectedPlan!,
-                                    //         );
-                                    //
-                                    // if(attempt){
-                                    //   paymentPro.startPaymentOld(
-                                    //     context,
-                                    //       totalAmount.toString(),
-                                    //       paymentId,
-                                    //     provider.nameController.text,
-                                    //     provider.phoneController.text,
-                                    //     provider.selectedPlan!.planName,
-                                    //     "Panchayath",
-                                    //     "ward",
-                                    //
-                                    //
-                                    //
-                                    //
-                                    //   );
-                                    //
-                                    //
-                                    // }
+                                        try {
+                                          // Generate invoice
+                                          await provider.generateInvoice(
+                                            context: context,
+                                            existingInvoice: invoice,
+                                            isEdit: isEditing!,
+                                          );
 
+                                          // Success message
+                                          if (!context.mounted) return;
 
-                                        provider.generateInvoice(
-                                          context: context,
-                                          existingInvoice: invoice,
-                                          isEdit: isEditing!,
-                                        );
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              backgroundColor: Colors.green,
+                                              content: Text(
+                                                isEditing! ? 'Invoice Updated Successfully!' : 'Invoice Generated Successfully!',
+                                                style: const TextStyle(color: Colors.white),
+                                              ),
+                                              duration: const Duration(seconds: 2),
+                                            ),
+                                          );
+
+                                          // Navigate back
+                                          Navigator.pop(context);
+
+                                        } catch (e) {
+                                          // Error message
+                                          if (!context.mounted) return;
+
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              backgroundColor: Colors.red,
+                                              content: Text(
+                                                'Error saving invoice: $e',
+                                                style: const TextStyle(color: Colors.white),
+                                              ),
+                                              duration: const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
                                       }
                                     },
                                     style: ElevatedButton.styleFrom(

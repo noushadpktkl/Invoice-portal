@@ -17,16 +17,23 @@ class InvoiceListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<InvoiceFormProvider>(context);
     final hasFilters = provider.hasActiveFilters;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      endDrawer: buildFilterDrawer(context),
+      onEndDrawerChanged: (isOpened) {
+        if (isOpened) return;
+        //  adminSuperAdminProvider.clearFormControllers();
+      },
+
       backgroundColor: Colors.grey[50],
       body: Column(
         children: [
-          // 🔹 Custom AppBar with margin
           Container(
             height: 80,
+            width: width,
             margin: const EdgeInsets.all(20),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -38,142 +45,214 @@ class InvoiceListScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Invoices',
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
-                  ),
-                ),
+            child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 700;
+                  final isTablet = constraints.maxWidth < 1000;
 
-                Row(
-                  children: [
-                    CommonDropdownPopup(
-                      width: 180,
-                      buttonHeight: 50,
-                      popUpTitle: false,
-                      title: 'App Name',
-                      items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
-                      onItemSelected: (value) {
-                        if (value == 'All Apps') {
-                          provider.setAppNameFilter(null);
-                        } else {
-                          final selectedApp = provider.appList.firstWhere(
-                                (app) => app.appName == value,
-                          );
-                          provider.setAppNameFilter(selectedApp.appName,);
-                        }
-                      },
-                      selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
-                      showCheckmark: true,
-                      label: 'Select App',
-                    ),
+                  return isTablet?
 
-                    const SizedBox(width: 16),
-                    // Plan Filter
-                    CommonDropdownPopup(
-                      width: 180,
-                      buttonHeight: 50,
-                      popUpTitle: false,
-                      title: 'Plan',
-                      items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
-                      onItemSelected: (value) {
-                        provider.setPlanFilter(value == 'All Plans' ? null : value);
-                      },
-                      selectedValue: provider.selectedPlanFilter ?? 'All Plans',
-                      showCheckmark: true,
-                      label: 'Select Plan',
-                    ),
-                    const SizedBox(width: 16),
-                    // Date Range Picker
-                    buildDateRangeDropdown(context, provider),
-                    const SizedBox(width: 16),
-                  ],
-                ),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        provider.applyFilters();
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: Color(0xFF6B1B4D),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Apply',
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Title
+                      Text(
+                        'Invoices',
                         style: GoogleFonts.poppins(
-                          color: Colors.white,
+                          fontSize: 20,
                           fontWeight: FontWeight.w500,
+                          color: Colors.black87,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
 
-                    TextButton(
-                      onPressed: hasFilters
-                          ? () {
-                        provider.clearAllFilters();
-                      }
-                          : null,
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.grey.withOpacity(0.5),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Reset',
-                        style: GoogleFonts.poppins(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
 
-                    TextButton(
-                      onPressed: () {
-                        provider.clearForm();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AddInvoiceForm(isEditing: false),
+
+                      Row(
+                        children: [
+
+                          TextButton(
+                              onPressed: hasFilters ? provider.clearAllFilters : null,
+
+                              child: Icon(Icons.restart_alt_sharp,size: 24,color: Colors.black87,)
                           ),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.yellow,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Add Invoice',
+
+
+                          TextButton(
+                              onPressed: () {
+                                Scaffold.of(context).openEndDrawer();
+                                },
+
+                              child: Icon(Icons.filter_alt_outlined ,size: 22,color: Colors.black87,)
+                          ),
+                           SizedBox(width: width*0.02),
+
+                          // Add Invoice Button
+                          TextButton(
+                            onPressed: () {
+                              provider.clearForm();
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => AddInvoiceForm(isEditing: false),
+                                ),
+                              );
+                            },
+
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.yellow,
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 20),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.add,size: 20,color: Colors.black87,),
+                                Text(
+                                  ' Add Invoice',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+
+                      // Reset Button
+
+                    ],
+                  ):
+
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Title
+                      Text(
+                        'Invoices',
                         style: GoogleFonts.poppins(
-                          color: Colors.black,
+                          fontSize: 20,
                           fontWeight: FontWeight.w500,
+                          color: Colors.black87,
                         ),
                       ),
-                    ),
-                  ],
-                )
+                      const SizedBox(width: 40),
+
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top:14),
+                            child: CommonDropdownPopup(
+                              width: 180,
+                              buttonHeight: 50,
+                              popUpTitle: false,
+                              title: 'App Name',
+                              items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
+                              onItemSelected: (value) {
+                                if (value == 'All Apps') {
+                                  provider.setAppNameFilter(null);
+                                } else {
+                                  final selectedApp = provider.appList.firstWhere(
+                                        (app) => app.appName == value,
+                                  );
+                                  provider.setAppNameFilter(selectedApp.appName);
+                                  provider.applyFilters();
+
+                                }
+                              },
+                              selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
+                              showCheckmark: true,
+                              label: 'Select App',
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Plan Dropdown
+                          Padding(
+                            padding: const EdgeInsets.only(top:14),
+                            child: CommonDropdownPopup(
+                              width: 180,
+                              buttonHeight: 50,
+                              popUpTitle: false,
+                              title: 'Plan',
+                              items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
+                              onItemSelected: (value) {
+                                provider.setPlanFilter(value == 'All Plans' ? null : value);
+                                provider.applyFilters();
+
+                              },
+                              selectedValue: provider.selectedPlanFilter ?? 'All Plans',
+                              showCheckmark: true,
+                              label: 'Select Plan',
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Date Range Picker
+                          buildDateRangeDropdown(context, provider,280),
+                        ],
+                      ),
+
+                      // App Dropdown
 
 
-                // Reset Button
-           
-              ],
+
+                      Row(
+                        children: [
+                          TextButton(
+                              onPressed: hasFilters ? provider.clearAllFilters : null,
+
+                              child: Icon(Icons.restart_alt_sharp,size: 30,color: Colors.black87,)
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Add Invoice Button
+                          TextButton(
+                              onPressed: () {
+                                provider.clearForm();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AddInvoiceForm(isEditing: false),
+                                  ),
+                                );
+                              },
+
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.yellow,
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.add,size: 20,color: Colors.black87,),
+                                Text(
+                                  ' Add Invoice',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+
+                      // Reset Button
+
+                    ],
+                  );
+              }
             ),
           ),
+
 
           // 🔹 Divider under AppBar container
           Container(height: 1, color: Colors.grey[200]),
@@ -210,7 +289,7 @@ class InvoiceListScreen extends StatelessWidget {
                   },
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      bool isWide = constraints.maxWidth > 600;
+                        bool isWide = constraints.maxWidth > 600;
 
                       if (isWide) {
                         // 🖥 Grid for Web/Desktop
@@ -273,7 +352,7 @@ class InvoiceListScreen extends StatelessWidget {
     );
   }
 
-  Widget buildDateRangeDropdown(BuildContext context, InvoiceFormProvider provider) {
+  Widget buildDateRangeDropdown(BuildContext context, InvoiceFormProvider provider,double? width) {
     return InkWell(
       onTap: () async {
         final result = await showDialog<DateTimeRange>(
@@ -288,7 +367,7 @@ class InvoiceListScreen extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        width: 280,
+        width: width??280,
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
@@ -329,7 +408,7 @@ class InvoiceListScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color:invoice.appColor?.withOpacity(0.08)?? Colors.white,
+        color:invoice.appColor?.withOpacity(0.15)?? Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color:  invoice.appColor?.withOpacity(0.08)??Colors.grey[200]!),
         boxShadow: [
@@ -486,4 +565,78 @@ class InvoiceListScreen extends StatelessWidget {
       ],
     );
   }
+
+  Widget buildFilterDrawer(BuildContext context) {
+    final provider = Provider.of<InvoiceFormProvider>(context);
+    final hasFilters = provider.hasActiveFilters;
+
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        width: 240,
+        height: double.infinity,
+        color: Colors.white,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(width: 60),
+              const SizedBox(height: 16),
+
+              // App Dropdown
+              CommonDropdownPopup(
+                width: 200,
+                buttonHeight: 50,
+                popUpTitle: false,
+                title: 'App Name',
+                items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
+                onItemSelected: (value) {
+                  if (value == 'All Apps') {
+                    provider.setAppNameFilter(null);
+                  } else {
+                    final selectedApp = provider.appList.firstWhere(
+                          (app) => app.appName == value,
+                    );
+                    provider.setAppNameFilter(selectedApp.appName);
+                    provider.applyFilters();
+                  }
+                },
+                selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
+                showCheckmark: true,
+                label: 'Select App',
+              ),
+              const SizedBox(height: 16),
+
+              // Plan Dropdown
+              CommonDropdownPopup(
+                width: 200,
+                buttonHeight: 50,
+
+                popUpTitle: false,
+                title: 'Plan',
+                items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
+                onItemSelected: (value) {
+                  provider.setPlanFilter(value == 'All Plans' ? null : value);
+                  provider.applyFilters();
+                },
+                selectedValue: provider.selectedPlanFilter ?? 'All Plans',
+                showCheckmark: true,
+                label: 'Select Plan',
+              ),
+              const SizedBox(height: 16),
+
+              // Date Range Picker
+              buildDateRangeDropdown(context, provider,200),
+
+
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
+
 }
+
+

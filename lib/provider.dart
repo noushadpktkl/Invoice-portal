@@ -338,34 +338,11 @@ class InvoiceFormProvider extends ChangeNotifier {
       setInvoiceGeneratingLoading(false);
       clearForm();
 
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.green,
-          content: Text(
-            isEdit
-                ? 'Invoice Updated Successfully!'
-                : 'Invoice Generated Successfully!',
-            style: const TextStyle(color: Colors.white),
-          ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
 
-      Navigator.pop(context);
     } catch (e) {
       setInvoiceGeneratingLoading(false);
       debugPrint('Error saving invoice: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Text(
-            'Error saving invoice: $e',
-            style: const TextStyle(color: Colors.white),
-          ),
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      rethrow;
     }
   }
 

@@ -56,7 +56,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
       if (mounted) {
         // Check if tokenId from constructor or userId from URL exists
-        final effectiveTokenId = userId;
+        //final effectiveTokenId = userId;
+        final effectiveTokenId = '1761304415749';
+
 
         if (effectiveTokenId == null || effectiveTokenId.isEmpty) {
           // Not logged in → Go to LoginScreen

@@ -59,7 +59,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
         // home: SplashScreen(),
-        home: GroupingPortal(),
+        home:SplashScreen(),
       ),
     );
   }
