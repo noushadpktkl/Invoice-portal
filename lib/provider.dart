@@ -1,0 +1,537 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:positron_invoice_portal/login_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'invoice_list_screen.dart';
+import 'invoice_model.dart';
+import 'invoice_pdf.dart';
+
+
+// Provider class for managing form state
+class InvoiceFormProvider extends ChangeNotifier {
+
+  //////////////////////////////////////////////////////////
+ //================ login ===============================//
+
+  final TextEditingController userPhoneController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+  Future<void> loginAdmin({
+    required BuildContext context,
+  }) async {
+    String phoneNumber = userPhoneController.text.trim();
+    String password = passwordController.text.trim();
+
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('ADMINS')
+          .where('PHONE', isEqualTo: phoneNumber)
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        // No account found
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("No active admin found with this phone number"),backgroundColor: Colors.red,),
+        );
+        return;
+      }
+
+      // Check password
+      var adminData = querySnapshot.docs.first.data();
+      if (adminData['PASSWORD'] == password) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Login successful!"),backgroundColor: Colors.green,),
+        );
+
+        await userAuthorized(phoneNumber, password, context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Incorrect password"),backgroundColor: Colors.red,),
+        );
+      }
+    } catch (e) {
+      print("Login error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
+    }
+  }
+
+
+  Future<void> userAuthorized(String phoneNumber, String password, BuildContext context) async {
+    print(phoneNumber);
+    print(password);
+    print("pkjevnkejfbvkjfehoneNumber");
+
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection('ADMINS')
+          .where('PHONE', isEqualTo: phoneNumber)
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        for (var elements in value.docs) {
+          Map<String, dynamic> map = elements.data() as Map<String, dynamic>;
+          String name = map['NAME'] ?? "";
+          String phone = map['PHONE'] ?? "";
+          String id = map['ID'] ?? "";
+
+
+          final SharedPreferences pref = await SharedPreferences.getInstance();
+          await pref.setString("phone", phone);
+          await pref.setString("name", name);
+          await pref.setString("id", id);
+
+          fetchInvoices();
+          fetchPlans();
+
+
+          // Navigate to InvoiceListScreen
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (_) => InvoiceListScreen()));
+        }
+      } else {
+        Navigator.pushReplacement(
+            context, MaterialPageRoute(builder: (_) => LoginScreen()));
+      }
+
+      userPhoneController.clear();
+      passwordController.clear();
+    } catch (e) {
+      print("Error in superAdminUserAuthorized: $e");
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Error: $e")));
+    }
+  }
+
+
+  /////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////
+
+
+ Future<void> userAuthorizedWithToken(String tokenId, BuildContext context) async {
+
+    print(tokenId);
+    print("pkjevnkejfbvkjfehoneNumber");
+
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection('ADMINS')
+          .where('ID', isEqualTo: tokenId)
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        for (var elements in value.docs) {
+          Map<String, dynamic> map = elements.data() as Map<String, dynamic>;
+          String name = map['NAME'] ?? "";
+          String phone = map['PHONE'] ?? "";
+          String id = map['ID'] ?? "";
+
+
+          final SharedPreferences pref = await SharedPreferences.getInstance();
+          await pref.setString("phone", phone);
+          await pref.setString("name", name);
+          await pref.setString("id", id);
+
+          // Reset pagination before fetching
+          resetPagination();
+          await fetchInvoices(); // Initial load
+          await fetchPlans();
+
+
+          // Navigate to InvoiceListScreen
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (_) => InvoiceListScreen()));
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Admin not found")));
+      }
+
+
+    } catch (e) {
+      print("Error in : $e");
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+    }
+  }
+
+
+
+
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
+
+  String? _selectedAppName;
+  String? _selectedPlan;
+  int? _selectedPlanAmount;
+
+
+  final List<String> appNames = [
+    'Polster',
+    'WinWard',
+    'Vote Plus',
+    'Vote Mithra',
+  ];
+
+
+
+  List<PlanModel> plansList = [];
+
+  Future<void> fetchPlans() async {
+    try {
+      final querySnapshot = await db.collection('PLANS').get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        plansList.clear();
+
+        for (var doc in querySnapshot.docs) {
+          plansList.add(
+            PlanModel.fromMap(doc.id, doc.data() as Map<String, dynamic>),
+          );
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Error fetching plans: $e');
+    }
+  }
+
+
+  String? get selectedAppName => _selectedAppName;
+  String? get selectedPlan => _selectedPlan;
+
+  void setAppName(String? value) {
+    _selectedAppName = value;
+    notifyListeners();
+  }
+
+  void setPlan(String? name,int? amount) {
+    _selectedPlan = name;
+    _selectedPlanAmount = amount;
+    notifyListeners();
+  }
+
+
+
+  bool isInvoiceGeneratingLoading = false;
+
+  void setInvoiceGeneratingLoading(value) {
+    isInvoiceGeneratingLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> generateInvoice({
+    required BuildContext context,
+    bool isEdit = false,
+    InvoiceModel? existingInvoice, // Pass if editing
+  }) async {
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    String? userId = pref.getString("id");
+
+    try {
+      setInvoiceGeneratingLoading(true);
+
+      final invoiceId = isEdit
+          ? existingInvoice!.id
+          : DateTime.now().millisecondsSinceEpoch.toString();
+
+      int gst = ((_selectedPlanAmount ?? 0) * 18 ~/ 100);
+      int totalAmount = (_selectedPlanAmount ?? 0) + gst;
+
+      final now = Timestamp.now();
+
+      // Create invoice model
+      final invoice = InvoiceModel(
+        id: invoiceId,
+        name: nameController.text.trim(),
+        phone: phoneController.text.trim(),
+        address: addressController.text.trim(),
+        app: _selectedAppName ?? '',
+        plan: _selectedPlan ?? '',
+        amount: _selectedPlanAmount ?? 0,
+        gst: gst,
+        totalAmount: totalAmount,
+        addedBy: isEdit
+            ? (existingInvoice!.addedBy ?? userId)
+            : userId,
+        addedTime: isEdit
+            ? (existingInvoice!.addedTime ?? now)
+            : now,
+        editedBy: isEdit ? userId : null,
+        editedTime: isEdit ? now : null,
+      );
+
+      // Update local list
+      if (!isEdit) {
+        invoiceList.add(invoice);
+      } else {
+        final index = invoiceList.indexWhere((inv) => inv.id == invoiceId);
+        if (index != -1) {
+          invoiceList[index] = invoice;
+        }
+      }
+
+      // Save to Firestore
+      await db
+          .collection('INVOICE_PORTAL')
+          .doc(invoiceId)
+          .set(invoice.toMap(), SetOptions(merge: true));
+
+      // Generate PDF
+      await InvoicePdfGenerator.generateAndSave(invoice);
+
+      setInvoiceGeneratingLoading(false);
+      clearForm();
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.green,
+          content: Text(
+            isEdit
+                ? 'Invoice Updated Successfully!'
+                : 'Invoice Generated Successfully!',
+            style: const TextStyle(color: Colors.white),
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      setInvoiceGeneratingLoading(false);
+      debugPrint('Error saving invoice: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Error saving invoice: $e',
+            style: const TextStyle(color: Colors.white),
+          ),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+
+
+  void clearForm() {
+    nameController.clear();
+    phoneController.clear();
+    addressController.clear();
+    _selectedAppName = null;
+    _selectedPlan = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    super.dispose();
+  }
+
+
+
+  void setControllers(InvoiceModel invoice) {
+    nameController.text = invoice.name;
+    phoneController.text = invoice.phone;
+    addressController.text = invoice.address;
+
+    _selectedAppName = invoice.app;
+    _selectedPlan = invoice.plan;
+    _selectedPlanAmount = invoice.amount;
+
+    notifyListeners();
+  }
+
+
+
+
+
+  List<DocumentSnapshot> _invoiceDocs = [];
+  List<InvoiceModel> invoiceList = [];
+  bool isLoading = false;
+  bool hasMore = true;
+  final int pageSize = 5;
+  DocumentSnapshot? lastDocument;
+
+
+  DateTimeRange? _selectedDateRange;
+  String? _selectedFilteredAppName;
+  String? _selectedPlanFilter;
+
+  DateTimeRange? get selectedDateRange => _selectedDateRange;
+  String? get selectedAppNameFilter => _selectedFilteredAppName;
+  String? get selectedPlanFilter => _selectedPlanFilter;
+
+
+  String get formattedDateRange {
+    if (_selectedDateRange == null) return 'Select Date Range';
+    final start = _selectedDateRange!.start;
+    final end = _selectedDateRange!.end;
+    return '${DateFormat('dd MMM yyyy').format(start)} - ${DateFormat('dd MMM yyyy').format(end)}';
+  }
+
+  bool get hasActiveFilters {
+    return _selectedDateRange != null ||
+        _selectedFilteredAppName != null ||
+        _selectedPlanFilter != null;
+
+  }
+
+
+  void setDateRange(DateTimeRange? range) {
+    _selectedDateRange = range;
+    notifyListeners();
+  }
+
+  void setAppNameFilter(String? value) {
+    _selectedFilteredAppName = value;
+    notifyListeners();
+  }
+
+  void setPlanFilter(String? name) {
+    _selectedPlanFilter = name;
+    notifyListeners();
+  }
+
+
+
+  void clearAllFilters() {
+    _selectedDateRange = null;
+    _selectedFilteredAppName = null;
+    _selectedPlanFilter = null;
+    notifyListeners();
+    resetPagination();
+    fetchInvoices();
+  }
+
+
+  void applyFilters() {
+    resetPagination();
+    fetchInvoices();
+  }
+
+
+  Future<void> fetchInvoices({bool loadMore = false}) async {
+    if (isLoading) return;
+
+    // Reset pagination if not loading more (initial load)
+    if (!loadMore) {
+      _invoiceDocs.clear();
+      invoiceList.clear();
+      lastDocument = null;
+      hasMore = true;
+    }
+
+    // Check hasMore only for loadMore case
+    if (loadMore && !hasMore) return;
+
+    isLoading = true;
+    notifyListeners();
+
+    Query query = FirebaseFirestore.instance
+        .collection('INVOICE_PORTAL')
+        .orderBy('ADDED_TIME', descending: true);
+
+    // Apply date range filter
+    if (_selectedDateRange != null) {
+      final startOfDay = DateTime(
+        _selectedDateRange!.start.year,
+        _selectedDateRange!.start.month,
+        _selectedDateRange!.start.day,
+      );
+      final endOfDay = DateTime(
+        _selectedDateRange!.end.year,
+        _selectedDateRange!.end.month,
+        _selectedDateRange!.end.day,
+        23,
+        59,
+        59,
+      );
+
+      query = query
+          .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+    }
+
+    // Apply app name filter
+    if (_selectedFilteredAppName != null && _selectedFilteredAppName!.isNotEmpty) {
+      query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+    }
+
+    // Apply plan filter
+    if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+      query = query.where('PLAN', isEqualTo: _selectedPlanFilter);
+    }
+
+    // Apply limit AFTER all filters
+    query = query.limit(pageSize);
+
+    // Apply pagination cursor
+    if (lastDocument != null && loadMore) {
+      query = query.startAfterDocument(lastDocument!);
+    }
+
+    try {
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        lastDocument = snapshot.docs.last;
+        _invoiceDocs.addAll(snapshot.docs);
+
+        invoiceList.addAll(snapshot.docs.map((doc) {
+          return InvoiceModel.fromMap(doc.data() as Map<String, dynamic>);
+        }).toList());
+
+        if (snapshot.docs.length < pageSize) {
+          hasMore = false;
+        }
+      } else {
+        hasMore = false;
+      }
+    } catch (e) {
+      print("Error fetching invoices: $e");
+      // Show error to user
+      debugPrint("Firestore Error: $e");
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  void resetPagination() {
+    _invoiceDocs.clear();
+    invoiceList.clear();
+    lastDocument = null;
+    hasMore = true;
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+}

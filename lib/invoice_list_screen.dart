@@ -1,0 +1,481 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:positron_invoice_portal/add_invoice_screen.dart';
+import 'package:positron_invoice_portal/invoice_model.dart';
+import 'package:positron_invoice_portal/provider.dart';
+import 'package:printing/printing.dart';
+import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'calender.dart';
+import 'dropDown_widget.dart';
+import 'invoice_pdf.dart';
+
+class InvoiceListScreen extends StatelessWidget {
+  const InvoiceListScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<InvoiceFormProvider>(context);
+    final hasFilters = provider.hasActiveFilters;
+
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      body: Column(
+        children: [
+          // 🔹 Custom AppBar with margin
+          Container(
+            height: 80,
+            margin: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.15),
+                  blurRadius: 5,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Invoices',
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
+                ),
+
+                Row(
+                  children: [
+                    CommonDropdownPopup(
+                      width: 180,
+                      buttonHeight: 50,
+                      popUpTitle: false,
+                      title: 'App Name',
+                      items: ['All Apps', ...provider.appNames],
+                      onItemSelected: (value) {
+                        provider.setAppNameFilter(value == 'All Apps' ? null : value);
+                      },
+                      selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
+                      showCheckmark: true,
+                      label: 'Select App',
+                    ),
+                    const SizedBox(width: 16),
+                    // Plan Filter
+                    CommonDropdownPopup(
+                      width: 180,
+                      buttonHeight: 50,
+                      popUpTitle: false,
+                      title: 'Plan',
+                      items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
+                      onItemSelected: (value) {
+                        provider.setPlanFilter(value == 'All Plans' ? null : value);
+                      },
+                      selectedValue: provider.selectedPlanFilter ?? 'All Plans',
+                      showCheckmark: true,
+                      label: 'Select Plan',
+                    ),
+                    const SizedBox(width: 16),
+                    // Date Range Picker
+                    buildDateRangeDropdown(context, provider),
+                    const SizedBox(width: 16),
+                  ],
+                ),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        provider.applyFilters();
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Color(0xFF6B1B4D),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Apply',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    TextButton(
+                      onPressed: hasFilters
+                          ? () {
+                        provider.clearAllFilters();
+                      }
+                          : null,
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.grey.withOpacity(0.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Reset',
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    TextButton(
+                      onPressed: () {
+                        provider.clearForm();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AddInvoiceForm(isEditing: false),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.yellow,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        'Add Invoice',
+                        style: GoogleFonts.poppins(
+                          color: Colors.black,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+
+
+                // Reset Button
+           
+              ],
+            ),
+          ),
+
+          // 🔹 Divider under AppBar container
+          Container(height: 1, color: Colors.grey[200]),
+
+          // 🔹 Content (Invoice List/Grid) - WRAPPED IN EXPANDED
+          Expanded(
+            child: Consumer<InvoiceFormProvider>(
+              builder: (context, invoiceProvider, child) {
+                if (invoiceProvider.invoiceList.isEmpty && invoiceProvider.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (invoiceProvider.invoiceList.isEmpty && !invoiceProvider.isLoading) {
+                  return Center(
+                    child: Text(
+                      'No invoices found',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  );
+                }
+
+                return NotificationListener<ScrollNotification>(
+                  onNotification: (scrollInfo) {
+                    if (!invoiceProvider.isLoading &&
+                        invoiceProvider.hasMore &&
+                        scrollInfo.metrics.pixels >=
+                            scrollInfo.metrics.maxScrollExtent - 200) {
+                      invoiceProvider.fetchInvoices(loadMore: true);
+                    }
+                    return false;
+                  },
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      bool isWide = constraints.maxWidth > 600;
+
+                      if (isWide) {
+                        // 🖥 Grid for Web/Desktop
+                        return GridView.builder(
+                          padding: const EdgeInsets.all(20),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: constraints.maxWidth > 1200 ? 2 : 1,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            mainAxisExtent: 300,
+                          ),
+                          itemCount: invoiceProvider.invoiceList.length +
+                              (invoiceProvider.hasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index < invoiceProvider.invoiceList.length) {
+                              final invoice = invoiceProvider.invoiceList[index];
+                              return _buildInvoiceCard(invoice, context);
+                            } else {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      } else {
+                        // 📱 List for Mobile
+                        return ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: invoiceProvider.invoiceList.length +
+                              (invoiceProvider.hasMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index < invoiceProvider.invoiceList.length) {
+                              final invoice = invoiceProvider.invoiceList[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _buildInvoiceCard(invoice, context),
+                              );
+                            } else {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      }
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildDateRangeDropdown(BuildContext context, InvoiceFormProvider provider) {
+    return InkWell(
+      onTap: () async {
+        final result = await showDialog<DateTimeRange>(
+          context: context,
+          builder: (_) => const CustomDateRangeDialog(),
+        );
+
+        if (result != null) {
+          provider.setDateRange(result);
+          provider.applyFilters();
+        }
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: 280,
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Color(0xffCFCFCF)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                provider.formattedDateRange,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: provider.selectedDateRange == null ? Colors.grey[600]! :Color(0xff333333) ,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Icon(Icons.calendar_today, size: 18, color: Colors.grey[600]),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+
+  Widget _buildInvoiceCard(InvoiceModel invoice, BuildContext context) {
+    var outputDayNode = DateFormat('dd/MM/yyyy');
+    String formattedDate = "--";
+    if (invoice.addedTime != null) {
+      formattedDate = outputDayNode.format(invoice.addedTime!.toDate());
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[200]!),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.05),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 🔹 Customer Info
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  invoice.name,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () async {
+                      final pdfBytes = await InvoicePdfGenerator.generateOnly(invoice);
+                      await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
+                    },
+                    child: Image.asset('assets/view.png', scale: 3.5, color: Colors.black87),
+                  ),
+                  const SizedBox(width: 16),
+                  InkWell(
+                    onTap: () {
+                      final provider = Provider.of<InvoiceFormProvider>(context, listen: false);
+                      provider.setControllers(invoice);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddInvoiceForm(invoice: invoice, isEditing: true),
+                        ),
+                      );
+                    },
+                    child: Image.asset('assets/edit-2.png', scale: 4),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            invoice.address,
+            style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey[600]),
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            invoice.phone,
+            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 16),
+
+          // 🔹 Plan & Amount Info
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildInfoItem('Plan', invoice.plan.toString()),
+                    const SizedBox(height: 11),
+                    _buildInfoItem('App Name', invoice.app.toString()),
+                    const SizedBox(height: 11),
+                    _buildInfoItem('Generated Date', formattedDate),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _buildInfoItemNumber('Amount', invoice.amount.toString()),
+                    const SizedBox(height: 11),
+                    _buildInfoItemNumber('GST', invoice.gst.toString()),
+                    const SizedBox(height: 11),
+                    _buildInfoItemNumber('Total Amount', invoice.totalAmount.toString()),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 15,
+            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            overflow: TextOverflow.ellipsis,
+          ),
+          maxLines: 1,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoItemNumber(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 15,
+            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            overflow: TextOverflow.ellipsis,
+          ),
+          maxLines: 1,
+        ),
+      ],
+    );
+  }
+}
