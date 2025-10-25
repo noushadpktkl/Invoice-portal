@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:positron_invoice_portal/PaymentGateway/PaymentProvider.dart';
 import 'package:positron_invoice_portal/invoice_list_screen.dart';
 import 'package:positron_invoice_portal/invoice_model.dart';
 import 'package:positron_invoice_portal/provider.dart';
@@ -181,28 +182,29 @@ class AddInvoiceForm extends StatelessWidget {
                         const SizedBox(height: 20),
                           _buildLabel('Plan'),
                           const SizedBox(height: 8),
+                          DropdownButtonFormField<PlanModel>(
 
-
-                            DropdownButtonFormField<String>(
-                            value: provider.selectedPlan,
-                              icon: Icon(Icons.keyboard_arrow_down_outlined),
-                              dropdownColor: Colors.white,
-
-                              decoration: _inputDecoration('Select Plan'),
+                            value: provider.selectedPlan, // type: PlanModel?
+                            decoration: _inputDecoration('Select Plan'),
+                            isExpanded: true,
+                            icon: Icon(Icons.keyboard_arrow_down_outlined),
+                            dropdownColor: Colors.white,
                             items: provider.plansList.map((plan) {
-                              return DropdownMenuItem<String>(
-                                value: plan.planName,
-                                child: Text(plan.planName, style: GoogleFonts.poppins()),
+                              return DropdownMenuItem<PlanModel>(
+                                value: plan,
+                                child: Text(
+                                  plan.planName,
+                                  style: GoogleFonts.poppins(),
+                                ),
                               );
                             }).toList(),
-                            onChanged: (String? newValue) {
-                              final selectedPlan = provider.plansList.firstWhere(
-                                    (plan) => plan.planName == newValue,
-                              );
-                              provider.setPlan(selectedPlan.planName, selectedPlan.planAmount);
+                            onChanged: (PlanModel? newPlan) {
+                              if (newPlan != null) {
+                                provider.setPlan(newPlan);
+                              }
                             },
                             validator: (value) {
-                              if (value == null || value.isEmpty) {
+                              if (value == null) {
                                 return 'Please select a plan';
                               }
                               return null;
@@ -214,13 +216,26 @@ class AddInvoiceForm extends StatelessWidget {
                             child: SizedBox(
                               width: width / 5,
                               height: 50,
-                              child: Consumer<InvoiceFormProvider>(
-                                builder: (context, provider, _) {
+                              child: Consumer2<InvoiceFormProvider,PaymentProvider>(
+                                builder: (context, provider,paymentPro, _) {
                                   return ElevatedButton(
                                     onPressed: provider.isInvoiceGeneratingLoading
                                         ? null
                                         : () {
                                       if (formKey.currentState!.validate()) {
+                                        final paymentId = "PP${DateTime.now().microsecondsSinceEpoch}";
+                                        double planAmount = double.tryParse(provider.selectedPlan!.planAmount.toString().substring(1)) ?? 0.0;
+                                        double taxAmount = planAmount * 0.18; // 18% tax
+                                        double totalAmount = planAmount + taxAmount;
+
+                                        paymentPro.submitAttempt(paymentId: paymentId,
+                                            taxAmount: taxAmount, totalAmount: totalAmount,
+                                            name: provider.nameController.text,
+                                            phone: provider.phoneController.text,
+                                          plan: provider.selectedPlan!,
+                                            );
+
+
                                         provider.generateInvoice(
                                           context: context,
                                           existingInvoice: invoice,

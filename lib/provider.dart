@@ -174,9 +174,10 @@ class InvoiceFormProvider extends ChangeNotifier {
   final TextEditingController addressController = TextEditingController();
 
   String? _selectedAppName;
+  // String? _selectedPlan;
   Color? _selectedAppColor;
-  String? _selectedPlan;
   int? _selectedPlanAmount;
+  int? _selectPlanIndex;
 
 
   final List<AppModel> appList = [
@@ -224,7 +225,10 @@ class InvoiceFormProvider extends ChangeNotifier {
 
   String? get selectedAppName => _selectedAppName;
   Color? get selectedAppColor => _selectedAppColor;
-  String? get selectedPlan => _selectedPlan;
+
+  // String? get selectedPlan => _selectedPlan;
+  int? get selectedPlanIndex => _selectPlanIndex;
+
 
   void setAppName(String? name,Color? color) {
     _selectedAppName = name;
@@ -232,11 +236,19 @@ class InvoiceFormProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setPlan(String? name,int? amount) {
-    _selectedPlan = name;
-    _selectedPlanAmount = amount;
+  PlanModel? selectedPlan;
+
+  void setPlan(PlanModel plan) {
+    selectedPlan = plan;
     notifyListeners();
   }
+
+  // void setPlan(String? name,int? amount,int? palnIndex ) {
+  //   _selectedPlan = name;
+  //   _selectedPlanAmount = amount;
+  //   _selectPlanIndex=palnIndex;
+  //   notifyListeners();
+  // }
 
 
 
@@ -264,8 +276,10 @@ class InvoiceFormProvider extends ChangeNotifier {
           ? existingInvoice!.id
           : DateTime.now().millisecondsSinceEpoch.toString();
 
-      int gst = ((_selectedPlanAmount ?? 0) * 18 ~/ 100);
-      int totalAmount = (_selectedPlanAmount ?? 0) + gst;
+      // double gst = ((_selectedPlanAmount ?? 0) * 18 ~/ 100);
+      // double totalAmount = (_selectedPlanAmount ?? 0) + gst;
+
+
 
       final now = Timestamp.now();
 
@@ -276,10 +290,10 @@ class InvoiceFormProvider extends ChangeNotifier {
         phone: phoneController.text.trim(),
         address: addressController.text.trim(),
         app: _selectedAppName ?? '',
-        plan: _selectedPlan ?? '',
-        amount: _selectedPlanAmount ?? 0,
-        gst: gst,
-        totalAmount: totalAmount,
+        plan: selectedPlan!.planName ?? '',
+        amount: selectedPlan!.planAmount ?? 0.0,
+        gst: 00,
+        totalAmount: 00,
         addedBy: isEdit ? (existingInvoice!.addedBy ?? userId) : userId,
         addedByName: isEdit ? (existingInvoice!.addedByName ?? userName) : userName,
         addedByPhone: isEdit ? (existingInvoice!.addedByPhone ?? userPhone) : userPhone,
@@ -351,7 +365,7 @@ class InvoiceFormProvider extends ChangeNotifier {
     phoneController.clear();
     addressController.clear();
     _selectedAppName = null;
-    _selectedPlan = null;
+    selectedPlan = null;
     notifyListeners();
   }
 
@@ -371,8 +385,8 @@ class InvoiceFormProvider extends ChangeNotifier {
     addressController.text = invoice.address;
 
     _selectedAppName = invoice.app;
-    _selectedPlan = invoice.plan;
-    _selectedPlanAmount = invoice.amount;
+    // selectedPlan = invoice.plan;
+    // _selectedPlanAmount = invoice.amount;
 
     notifyListeners();
   }

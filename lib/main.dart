@@ -5,15 +5,14 @@ import 'package:positron_invoice_portal/provider.dart';
 import 'package:positron_invoice_portal/splashScreen.dart';
 import 'package:provider/provider.dart';
 
+import 'PaymentGateway/PaymentProvider.dart' show PaymentProvider;
 import 'add_invoice_screen.dart';
 import 'invoice_list_screen.dart';
 import 'login_screen.dart';
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
-
-
   WidgetsFlutterBinding.ensureInitialized();
-
   // Initialize Firebase
   await Firebase.initializeApp(
     options: const FirebaseOptions(
@@ -27,16 +26,11 @@ Future<void> main() async {
       measurementId: "G-3ENBT5R6P9",
     ),
   );
-
   // Optional: initialize analytics
   FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-
-
   final params = Uri.base.queryParameters;
  // final tokenId = params['ID'] ?? '';
   final tokenId = '1761304415749';
-
-
   runApp( MyApp(tokenId: tokenId,));
 }
 
@@ -51,10 +45,13 @@ class MyApp extends StatelessWidget {
       providers: [
 
         ChangeNotifierProvider(create: (context) => InvoiceFormProvider()),
+        ChangeNotifierProvider(create: (context) => PaymentProvider()),
 
       ],
 
       child: MaterialApp(
+        navigatorKey: navigatorKey,
+
         title: 'Flutter Demo',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
