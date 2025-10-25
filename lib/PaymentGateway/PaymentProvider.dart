@@ -134,7 +134,13 @@ class PaymentProvider extends ChangeNotifier {
 
 
 
-  void startPayment(BuildContext ctx, String amount, String txnid, String firstname, String phone) async {
+  void startPayment(
+      BuildContext ctx,
+      String amount,
+      String txnid,
+      String firstname,
+      String phone
+      ) async {
     bool isLoading = true;
 
     String productinfo = "Test Product";
@@ -218,11 +224,6 @@ class PaymentProvider extends ChangeNotifier {
       String ward,
       ) async {
     bool isLoading = true;
-
-    if(kDebugMode) {
-
-    }
-
     String productinfo = "Test Product";
     String email = "spinegeneral@gmail.com";
     String surl = "https://pollstereazbuzz-395736832032.us-central1.run.app/eazebuzzcallback"; // Replace with your IP
@@ -237,12 +238,10 @@ class PaymentProvider extends ChangeNotifier {
       firstname: firstname,
       email: email,
     );
-
     if (hash == null) {
       print("Error: Unable to fetch hash from backend.");
       return;
     }
-
     // Initiate Payment
     var response = await EasebuzzPaymentService.initiatePayment(
       // var response = await EasebuzzPaymentService.initiatePaymentSeamLess(
@@ -257,10 +256,12 @@ class PaymentProvider extends ChangeNotifier {
       hash: hash,
     );
 
+    print(response);
+    print("kjefdesm");
     isLoading = false;
 
     if (response.containsKey("error")) {
-      print("Error: ${response["error"]}");
+      print("Errorl'ekwd;l,s;: ${response["error"]}");
     } else {
       print("Payment Initiated: $response");
 
