@@ -52,7 +52,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
 
-        title: 'Flutter Demo',
+        title: 'Invoice Generator',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           // This is the theme of your application.

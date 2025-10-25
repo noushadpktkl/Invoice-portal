@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:positron_invoice_portal/login_screen.dart';
@@ -230,9 +231,12 @@ class InvoiceFormProvider extends ChangeNotifier {
   int? get selectedPlanIndex => _selectPlanIndex;
 
 
-  void setAppName(String? name,Color? color) {
-    _selectedAppName = name;
-    _selectedAppColor = color;
+  AppModel? selectedApp;
+
+  void setApp(AppModel app) {
+    selectedApp = app;
+    _selectedAppName = app.appName;
+    _selectedAppColor = app.appColor;
     notifyListeners();
   }
 
@@ -276,9 +280,8 @@ class InvoiceFormProvider extends ChangeNotifier {
           ? existingInvoice!.id
           : DateTime.now().millisecondsSinceEpoch.toString();
 
-      // double gst = ((_selectedPlanAmount ?? 0) * 18 ~/ 100);
-      // double totalAmount = (_selectedPlanAmount ?? 0) + gst;
-
+      double gst = ((selectedPlan!.planAmount ?? 0) * 18 / 100);
+      double totalAmount = (selectedPlan!.planAmount ?? 0) + gst;
 
 
       final now = Timestamp.now();
@@ -289,11 +292,11 @@ class InvoiceFormProvider extends ChangeNotifier {
         name: nameController.text.trim(),
         phone: phoneController.text.trim(),
         address: addressController.text.trim(),
-        app: _selectedAppName ?? '',
+        app: selectedApp?.appName ?? '',
         plan: selectedPlan!.planName ?? '',
         amount: selectedPlan!.planAmount ?? 0.0,
-        gst: 00,
-        totalAmount: 00,
+        gst: gst,
+        totalAmount: totalAmount,
         addedBy: isEdit ? (existingInvoice!.addedBy ?? userId) : userId,
         addedByName: isEdit ? (existingInvoice!.addedByName ?? userName) : userName,
         addedByPhone: isEdit ? (existingInvoice!.addedByPhone ?? userPhone) : userPhone,
@@ -302,7 +305,7 @@ class InvoiceFormProvider extends ChangeNotifier {
         editedByName: isEdit ? userName : null,
         editedByPhone: isEdit ? userPhone : null,
         editedTime: isEdit ? now : null,
-        appColor: _selectedAppColor,
+        appColor:  selectedApp?.appColor,
       );
 
       // Update local list
@@ -383,16 +386,19 @@ class InvoiceFormProvider extends ChangeNotifier {
     nameController.text = invoice.name;
     phoneController.text = invoice.phone;
     addressController.text = invoice.address;
+    if (selectedApp != null) {
+      _selectedAppName = selectedApp!.appName;
+      _selectedAppColor = selectedApp!.appColor;
+    }
 
-    _selectedAppName = invoice.app;
-    // selectedPlan = invoice.plan;
-    // _selectedPlanAmount = invoice.amount;
+    // Use firstWhereOrNull to safely return null if not found
+    selectedPlan = plansList.firstWhereOrNull(
+          (plan) => plan.planName == invoice.plan,
+    );
+
 
     notifyListeners();
   }
-
-
-
 
 
   List<DocumentSnapshot> _invoiceDocs = [];

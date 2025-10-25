@@ -12,7 +12,7 @@ class InvoiceModel {
   final String? plan;
   final double? amount;
   final double? totalAmount;
-  final int? gst;
+  final double? gst;
   final Timestamp? addedTime;
   final Timestamp? editedTime;
   final String? addedBy;

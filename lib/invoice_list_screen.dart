@@ -57,7 +57,6 @@ class InvoiceListScreen extends StatelessWidget {
                       buttonHeight: 50,
                       popUpTitle: false,
                       title: 'App Name',
-                      // 👇 Build list dynamically from AppModel list
                       items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
                       onItemSelected: (value) {
                         if (value == 'All Apps') {
@@ -330,13 +329,13 @@ class InvoiceListScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color:invoice.appColor?.withOpacity(0.08)?? Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(color:  invoice.appColor?.withOpacity(0.08)??Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 5,
+            color:Colors.grey.withOpacity(0.09),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -407,11 +406,11 @@ class InvoiceListScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoItem('Plan', invoice.plan.toString()),
+                    _buildInfoItem('Plan', invoice.plan.toString(),null),
                     const SizedBox(height: 11),
-                    _buildInfoItem('App Name', invoice.app.toString()),
+                    _buildInfoItem('App Name', invoice.app.toString(),invoice.appColor),
                     const SizedBox(height: 11),
-                    _buildInfoItem('Generated Date', formattedDate),
+                    _buildInfoItem('Generated Date', formattedDate,null),
                   ],
                 ),
               ),
@@ -434,7 +433,7 @@ class InvoiceListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoItem(String label, String value) {
+  Widget _buildInfoItem(String label, String value,Color? color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -449,9 +448,9 @@ class InvoiceListScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black87,
+            color: color ?? Colors.black87,
             fontWeight: FontWeight.w600,
             overflow: TextOverflow.ellipsis,
           ),
