@@ -71,21 +71,35 @@ class InvoiceListScreen extends StatelessWidget {
                       Row(
                         children: [
 
-                          TextButton(
-                              onPressed: hasFilters ? provider.clearAllFilters : null,
-
-                              child: Icon(Icons.restart_alt_sharp,size: 24,color: Colors.black87,)
+                          InkWell(
+                            onTap: hasFilters ? provider.clearAllFilters : null,
+                            borderRadius: BorderRadius.circular(8), // optional: adds ripple effect nicely
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Icon(
+                                Icons.restart_alt_sharp,
+                                size: 24,
+                                color: hasFilters ? Colors.black87 : Colors.grey, // optional: show disabled color
+                              ),
+                            ),
                           ),
 
-
-                          TextButton(
-                              onPressed: () {
-                                Scaffold.of(context).openEndDrawer();
-                                },
-
-                              child: Icon(Icons.filter_alt_outlined ,size: 22,color: Colors.black87,)
+                          InkWell(
+                            onTap: () {
+                              Scaffold.of(context).openEndDrawer();
+                            },
+                            borderRadius: BorderRadius.circular(8),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Icon(
+                                Icons.filter_alt_outlined,
+                                size: 22,
+                                color: Colors.black87,
+                              ),
+                            ),
                           ),
-                           SizedBox(width: width*0.02),
+
+                          SizedBox(width: width*0.02),
 
                           // Add Invoice Button
                           TextButton(
@@ -101,7 +115,7 @@ class InvoiceListScreen extends StatelessWidget {
 
                             style: TextButton.styleFrom(
                               backgroundColor: Colors.yellow,
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 20),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -110,7 +124,7 @@ class InvoiceListScreen extends StatelessWidget {
                               children: [
                                 Icon(Icons.add,size: 20,color: Colors.black87,),
                                 Text(
-                                  ' Add Invoice',
+                                  ' Add ',
                                   style: GoogleFonts.poppins(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w500,
