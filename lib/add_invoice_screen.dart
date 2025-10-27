@@ -141,39 +141,43 @@ class AddInvoiceForm extends StatelessWidget {
                           const SizedBox(height: 8),
 
 
-                          DropdownButtonFormField<AppModel>(
-                            value: provider.selectedApp, // type: AppModel?
-                            decoration: _inputDecoration('Select App Name'),
-                            icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                            dropdownColor: Colors.white,
-                            items: provider.appList.map((app) {
-                              return DropdownMenuItem<AppModel>(
-                                value: app, // store the whole model
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 14,
-                                      height: 14,
-                                      decoration: BoxDecoration(
-                                        color: app.appColor,
-                                        shape: BoxShape.circle,
-                                      ),
+                          Consumer<InvoiceFormProvider>(
+                            builder: (context,value,child) {
+                              return DropdownButtonFormField<AppModel>(
+                                value: value.selectedApp, // type: AppModel?
+                                decoration: _inputDecoration('Select App Name'),
+                                icon: const Icon(Icons.keyboard_arrow_down_outlined),
+                                dropdownColor: Colors.white,
+                                items: value.appList.map((app) {
+                                  return DropdownMenuItem<AppModel>(
+                                    value: app, // store the whole model
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 14,
+                                          height: 14,
+                                          decoration: BoxDecoration(
+                                            color: app.appColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(app.appName, style: GoogleFonts.poppins()),
+                                      ],
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(app.appName, style: GoogleFonts.poppins()),
-                                  ],
-                                ),
+                                  );
+                                }).toList(),
+                                onChanged: (AppModel? newApp) {
+                                  if (newApp != null) {
+                                    value.setApp(newApp); // pass the model directly
+                                  }
+                                },
+                                validator: (value) {
+                                  if (value == null) return 'Please select an app';
+                                  return null;
+                                },
                               );
-                            }).toList(),
-                            onChanged: (AppModel? newApp) {
-                              if (newApp != null) {
-                                provider.setApp(newApp); // pass the model directly
-                              }
-                            },
-                            validator: (value) {
-                              if (value == null) return 'Please select an app';
-                              return null;
-                            },
+                            }
                           ),
 
 

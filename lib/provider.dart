@@ -381,9 +381,13 @@ class InvoiceFormProvider extends ChangeNotifier {
     phoneController.text = invoice.phone;
     addressController.text = invoice.address;
     quantityController.text = invoice.quantity.toString();
+
+    print("righyfujd");
+    selectedApp=appList.firstWhere((element) => element.appName==invoice.app);
+
     if (selectedApp != null) {
-      _selectedAppName = selectedApp!.appName;
-      _selectedAppColor = selectedApp!.appColor;
+      _selectedAppName = selectedApp?.appName;
+      _selectedAppColor = selectedApp?.appColor;
     }
 
     // Use firstWhereOrNull to safely return null if not found
