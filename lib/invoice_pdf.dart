@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import 'invoice_model.dart';
+import 'numberConversion.dart';
 
 
 
@@ -100,6 +101,7 @@ final bgWin = pw.MemoryImage(
         : bgWin;
 
 
+    final amountText = convertNumberToWords(invoice.totalAmount ?? 0.0);
 
 
 
@@ -130,15 +132,18 @@ final bgWin = pw.MemoryImage(
                     pw.Row(
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
-                        pw.Text(
+                        pw.Padding(padding: pw.EdgeInsets.only(left: 8),
+                        child:  pw.Text(
                           getFormattedDate(),
                           style: pw.TextStyle(
                             fontSize: 10,
                             color: tealColor,
                           ),
                         ),
+                        ),
+
                         pw.Text(
-                          "SPINECODES | PAGE ${invoice.id}",
+                          "SPINECODES | ${invoice.id}",
                           style: pw.TextStyle(
                             fontSize: 10,
                             color: tealColor,
@@ -151,7 +156,7 @@ final bgWin = pw.MemoryImage(
                     // Title
                     pw.Center(
                       child: pw.Text(
-                        'COST',
+                        'INVOICE',
                         style: pw.TextStyle(
                           fontSize: 28,
                           fontWeight: pw.FontWeight.bold,
@@ -170,30 +175,66 @@ final bgWin = pw.MemoryImage(
                       ),
                     ),
                     pw.SizedBox(height: 40),
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              "SPINECODES SOLUTIONS LLP",
+                              style: pw.TextStyle(
+                                fontSize: 12,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.black,
+                              ),
+                            ),
+                            pw.SizedBox(height: 5),
+                            pw.Text(
+                              "2nd Floor, V.K Trade Centre\n"
+                                  "Tirur Road,Down Hill\n"
+                                  "Malappuram 676519\n"
+                                  "Kerala-India\n"
+                                  "GST NO: 32AEEFS4939J1ZS",
+                              style: const pw.TextStyle(fontSize: 10),
+                            ),
+                          ]
+                        ),
+
+                        pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+
+                            children: [
+                            pw.Text(
+                              '${invoice.plan ?? "Subscription"} Subscription:',
+                              style: pw.TextStyle(
+                                fontSize: 14,
+                                fontWeight: pw.FontWeight.bold,
+                                color: tealColor,
+                              ),
+                            ),
+                            pw.Text(
+                              invoice.name ?? "",
+                              style: const pw.TextStyle(fontSize: 10),
+                            ),
+                            pw.Text(
+                              invoice.address ?? "",
+                              style: const pw.TextStyle(fontSize: 10),
+                            ),
+                            pw.Text(
+                              invoice.phone ?? "",
+                              style: const pw.TextStyle(fontSize: 10),
+                            ),
+
+                          ]
+                        ),
+
+                      ]
+                    ),
 
                     // Plan Title
-                    pw.Text(
-                      '${invoice.plan ?? "Subscription"} Subscription:',
-                      style: pw.TextStyle(
-                        fontSize: 14,
-                        fontWeight: pw.FontWeight.bold,
-                        color: tealColor,
-                      ),
-                    ),
-                    pw.SizedBox(height: 5),
 
-                    pw.Text(
-                      invoice.name ?? "",
-                      style: const pw.TextStyle(fontSize: 10),
-                    ),
-                    pw.Text(
-                      invoice.address ?? "",
-                      style: const pw.TextStyle(fontSize: 10),
-                    ),
-                    pw.Text(
-                      invoice.phone ?? "",
-                      style: const pw.TextStyle(fontSize: 10),
-                    ),
 
                     pw.SizedBox(height: 20),
 
@@ -396,7 +437,7 @@ final bgWin = pw.MemoryImage(
                                 border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
                               ),
                               child: pw.Text(
-                                "1",
+                                "${invoice.quantity}",
                                 style: const pw.TextStyle(fontSize: 10),
                                 textAlign: pw.TextAlign.center,
                               ),
@@ -407,7 +448,7 @@ final bgWin = pw.MemoryImage(
                             child: pw.Container(
                               padding: const pw.EdgeInsets.all(5),
                               child: pw.Text(
-                                "${invoice.amount?.toStringAsFixed(2)}",
+                                "${invoice.netAmount?.toStringAsFixed(2)}",
                                 style: const pw.TextStyle(fontSize: 10),
                                 textAlign: pw.TextAlign.right,
                               ),
@@ -419,7 +460,7 @@ final bgWin = pw.MemoryImage(
 
 
                     // Subtotal Row
-                    pw.Container(
+                   /* pw.Container(
                       padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                       decoration: pw.BoxDecoration(
                         border: pw.Border.all(width: 0.8, color: PdfColors.black),
@@ -450,7 +491,7 @@ final bgWin = pw.MemoryImage(
                           pw.Expanded(
                             flex: 2,
                             child: pw.Text(
-                              "${invoice.amount?.toStringAsFixed(2)}",
+                              "${invoice.discountAmount?.toStringAsFixed(2)}",
                               style: const pw.TextStyle(fontSize: 10),
                               textAlign: pw.TextAlign.right,
                             ),
@@ -458,7 +499,7 @@ final bgWin = pw.MemoryImage(
                         ],
                       ),
                     ),
-
+*/
                     // CGST Row
                     pw.Container(
                       padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
@@ -572,6 +613,20 @@ final bgWin = pw.MemoryImage(
                         ],
                       ),
                     ),
+                    pw.SizedBox(height: 5),
+
+                    pw.Align(
+                      alignment: pw.Alignment.topLeft,
+                      child:  pw.Text(
+                        amountText,
+                        style: pw.TextStyle(
+                          color: PdfColors.black,
+                          fontStyle: pw.FontStyle.italic, // italic text
+                          fontSize: 8,
+                        ),
+                      ),
+                    ),
+
                     pw.SizedBox(height: 30),
 
                     // QR Code and Payment Section
@@ -732,10 +787,10 @@ final bgWin = pw.MemoryImage(
                                   ),
                                   pw.SizedBox(height: 15),
 
-                                  pw.UrlLink(
+                                 /* pw.UrlLink(
                                     destination:
                                     "https://upiredirect-as7oypep4q-uc.a.run.app/pay?amount=${invoice.totalAmount?.toStringAsFixed(2) ?? '0.00'}&phone_number=${invoice.phone}&invoice_number=${invoice.id}",
-                                    child: pw.Container(
+                                    child: */pw.Container(
                                       padding: const pw.EdgeInsets.symmetric(
                                         horizontal: 30,
                                         vertical: 12,
@@ -753,7 +808,7 @@ final bgWin = pw.MemoryImage(
                                         ),
                                       ),
                                     ),
-                                  ),
+                                 /* ),*/
                                 ],
                               ),
                             ),

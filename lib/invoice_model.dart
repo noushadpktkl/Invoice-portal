@@ -23,6 +23,8 @@ class InvoiceModel {
   final String? editedByPhone;
   final Color? appColor;
   final double? originalAmount;
+  final int? quantity;
+  final double? netAmount;
 
   InvoiceModel({
     required this.id,
@@ -43,7 +45,9 @@ class InvoiceModel {
     this.editedByName,
     this.editedByPhone,
     this.appColor,
-    this.originalAmount
+    this.originalAmount,
+    this.quantity,
+    this.netAmount,
   });
 
   Map<String, dynamic> toMap() {
@@ -68,6 +72,8 @@ class InvoiceModel {
       // 🔹 Store color as an integer (for Firestore compatibility)
       'APP_COLOR': appColor != null ? appColor!.value : null,
       'ORIGINAL_AMOUNT': originalAmount,
+      'QUANTITY': quantity,
+      'NET_AMOUNT': netAmount,
     };
   }
 
@@ -93,6 +99,8 @@ class InvoiceModel {
       // 🔹 Convert color integer back to Color
       appColor: map['APP_COLOR'] != null ? Color(map['APP_COLOR']) : null,
       originalAmount: map['ORIGINAL_AMOUNT']??0,
+      quantity: map['QUANTITY']??0,
+      netAmount: map['NET_AMOUNT']??0,
     );
   }
 }

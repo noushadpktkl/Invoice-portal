@@ -511,7 +511,7 @@ class InvoiceListScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _buildInfoItemNumber('Amount', invoice.amount.toString()),
+                    _buildInfoItemNumber('Net Amount', invoice.netAmount.toString()),
                     const SizedBox(height: 11),
                     _buildInfoItemNumber('GST', invoice.gst.toString()),
                     const SizedBox(height: 11),

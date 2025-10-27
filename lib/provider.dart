@@ -181,6 +181,7 @@ class InvoiceFormProvider extends ChangeNotifier {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
+  final TextEditingController quantityController = TextEditingController();
 
   String? _selectedAppName;
   // String? _selectedPlan;
@@ -289,7 +290,10 @@ class InvoiceFormProvider extends ChangeNotifier {
           : DateTime.now().millisecondsSinceEpoch.toString();
 
       double gst = ((selectedPlan!.planAmount ?? 0) * 18 / 100);
-      double totalAmount = (selectedPlan!.planAmount ?? 0) + gst;
+      int qty = int.tryParse(quantityController.text) ?? 0;
+      double netAmount = (selectedPlan!.planAmount ?? 0) * qty;
+      double totalAmount = netAmount + gst;
+
 
 
       final now = Timestamp.now();
@@ -315,6 +319,8 @@ class InvoiceFormProvider extends ChangeNotifier {
         editedTime: isEdit ? now : null,
         appColor:  selectedApp?.appColor,
         originalAmount:selectedPlan!.originalAmount,
+        quantity: qty,
+        netAmount: netAmount,
       );
 
       // Update local list
@@ -353,6 +359,7 @@ class InvoiceFormProvider extends ChangeNotifier {
     nameController.clear();
     phoneController.clear();
     addressController.clear();
+    quantityController.clear();
     _selectedAppName = null;
     selectedPlan = null;
     notifyListeners();
@@ -363,6 +370,7 @@ class InvoiceFormProvider extends ChangeNotifier {
     nameController.dispose();
     phoneController.dispose();
     addressController.dispose();
+    quantityController.dispose();
     super.dispose();
   }
 
@@ -372,6 +380,7 @@ class InvoiceFormProvider extends ChangeNotifier {
     nameController.text = invoice.name;
     phoneController.text = invoice.phone;
     addressController.text = invoice.address;
+    quantityController.text = invoice.quantity.toString();
     if (selectedApp != null) {
       _selectedAppName = selectedApp!.appName;
       _selectedAppColor = selectedApp!.appColor;

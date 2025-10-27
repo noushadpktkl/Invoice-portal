@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:positron_invoice_portal/PaymentGateway/PaymentProvider.dart';
 import 'package:positron_invoice_portal/invoice_list_screen.dart';
@@ -109,6 +110,9 @@ class AddInvoiceForm extends StatelessWidget {
                           TextFormField(
                             controller: provider.phoneController,
                             keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
                             decoration: _inputDecoration('Enter Phone'),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -200,6 +204,24 @@ class AddInvoiceForm extends StatelessWidget {
                             validator: (value) {
                               if (value == null) {
                                 return 'Please select a plan';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 20),
+                          _buildLabel('Quantity'),
+                          const SizedBox(height: 8),
+
+                          TextFormField(
+                            controller: provider.quantityController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: _inputDecoration('Enter Quantity'),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter quantity';
                               }
                               return null;
                             },
