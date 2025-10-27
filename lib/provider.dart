@@ -314,6 +314,7 @@ class InvoiceFormProvider extends ChangeNotifier {
         editedByPhone: isEdit ? userPhone : null,
         editedTime: isEdit ? now : null,
         appColor:  selectedApp?.appColor,
+        originalAmount:selectedPlan!.originalAmount,
       );
 
       // Update local list

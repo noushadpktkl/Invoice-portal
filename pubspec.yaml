@@ -50,6 +50,7 @@ dependencies:
   easebuzz_flutter: ^0.0.1
   url_launcher: ^6.3.2
   collection: ^1.19.1
+  flutter_svg: ^2.2.1
 
 
 

@@ -41,15 +41,63 @@ class InvoicePdfGenerator {
       begin: pw.Alignment.topLeft,
       end: pw.Alignment.bottomRight,
     );
-    final phonepeImage = pw.MemoryImage(
-      await rootBundle.load('assets/phonepe-icon.png').then((data) => data.buffer.asUint8List()),
+    final paymentMethords= pw.MemoryImage(
+      await rootBundle.load('assets/paymentMethords.jpg').then((data) => data.buffer.asUint8List()),
     );
-    final gpayImage = pw.MemoryImage(
-      await rootBundle.load('assets/gpayNew.png').then((data) => data.buffer.asUint8List()),
+
+
+
+ final payPollster = pw.MemoryImage(
+      await rootBundle.load('assets/Layer_1.png').then((data) => data.buffer.asUint8List()),
     );
-    final paytmImage = pw.MemoryImage(
-      await rootBundle.load('assets/bhim.png').then((data) => data.buffer.asUint8List()),
+
+final payVoteMithra = pw.MemoryImage(
+      await rootBundle.load('assets/pay-vote mithra.png').then((data) => data.buffer.asUint8List()),
     );
+
+final payVotePulse = pw.MemoryImage(
+      await rootBundle.load('assets/pay-vote pulse.png').then((data) => data.buffer.asUint8List()),
+    );
+
+final payWin = pw.MemoryImage(
+      await rootBundle.load('assets/pay-winward.png').then((data) => data.buffer.asUint8List()),
+    );
+
+
+    final selectedPayImage = invoice.app == 'Pollster'
+        ? payPollster
+        : invoice.app == 'Vote Pulse'
+        ? payVotePulse
+        : invoice.app == 'Vote Mitra'
+        ? payVoteMithra
+        : payWin;
+
+
+
+ final bgPollster = pw.MemoryImage(
+      await rootBundle.load('assets/bg-pollster.jpg').then((data) => data.buffer.asUint8List()),
+    );
+
+final bgVoteMithra = pw.MemoryImage(
+      await rootBundle.load('assets/bgVoteMithra.jpg').then((data) => data.buffer.asUint8List()),
+    );
+
+final bgVotePulse = pw.MemoryImage(
+      await rootBundle.load('assets/bg-votePulse.jpg').then((data) => data.buffer.asUint8List()),
+    );
+
+final bgWin = pw.MemoryImage(
+      await rootBundle.load('assets/BgwinWrd.jpg').then((data) => data.buffer.asUint8List()),
+    );
+
+
+    final bgImage = invoice.app == 'Pollster'
+        ? bgPollster
+        : invoice.app == 'Vote Pulse'
+        ? bgVotePulse
+        : invoice.app == 'Vote Mitra'
+        ? bgVoteMithra
+        : bgWin;
 
 
 
@@ -59,507 +107,522 @@ class InvoicePdfGenerator {
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
-        build: (context) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            // Header with date and page number
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        margin: const pw.EdgeInsets.all(0),
+        build: (context) =>pw.Container(
+          decoration: pw.BoxDecoration(
+            image: pw.DecorationImage(
+              image: bgImage,
+              fit: pw.BoxFit.fill,
+            )
+          ),
+          child:  pw.Stack(
               children: [
-                pw.Text(
-                  getFormattedDate(),
-                  style: pw.TextStyle(
-                    fontSize: 10,
-                    color: tealColor,
-                  ),
-                ),
-                pw.Text(
-                  "SPINECODES | PAGE ${invoice.id}",
-                  style: pw.TextStyle(
-                    fontSize: 10,
-                    color: tealColor,
-                  ),
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 30),
-
-            // Title
-            pw.Center(
-              child: pw.Text(
-                'COST',
-                style: pw.TextStyle(
-                  fontSize: 28,
-                  fontWeight: pw.FontWeight.bold,
-                  color: tealColor,
-                ),
-              ),
-            ),
-            pw.SizedBox(height: 15),
-
-            // Subtitle
-            pw.Center(
-              child: pw.Text(
-                'The tables below detail the cost associated with plans of this application.',
-                style: const pw.TextStyle(fontSize: 12),
-                textAlign: pw.TextAlign.center,
-              ),
-            ),
-            pw.SizedBox(height: 40),
-
-            // Plan Title
-            pw.Text(
-              '${invoice.plan ?? "Subscription"} Subscription:',
-              style: pw.TextStyle(
-                fontSize: 14,
-                fontWeight: pw.FontWeight.bold,
-                color: tealColor,
-              ),
-            ),
-            pw.SizedBox(height: 5),
-
-            pw.Text(
-              invoice.name ?? "",
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-            pw.Text(
-              invoice.address ?? "",
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-            pw.Text(
-              invoice.phone ?? "",
-              style: const pw.TextStyle(fontSize: 10),
-            ),
-
-            pw.SizedBox(height: 20),
-
-
-            // Table Header
-            pw.Container(
-              padding: const pw.EdgeInsets.all(0),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.black, width: 0.8),
-                color: darkTeal,
-              ),
-              child: pw.Row(
-                children: [
-                  pw.Expanded(
-                    flex: 1,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child: pw.Text(
-                        "SL NO",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 3,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child: pw.Text(
-                        "DESCRIPTION",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child: pw.Text(
-                        "MRP",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child: pw.Text(
-                        "DISCOUNT RATE",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 1,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child: pw.Text(
-                        "QTY",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      child: pw.Text(
-                        "AMOUNT",
-                        style: pw.TextStyle(
-                          color: PdfColors.white,
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                        textAlign: pw.TextAlign.right,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-
-            // Table Row
-            pw.Container(
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(width: 0.8, color: PdfColors.black),
-              ),
-              child: pw.Row(
-                children: [
-                  pw.Expanded(
-                    flex: 1,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
-                      ),
-                      child: pw.Text(
-                        "1",
-                        style: const pw.TextStyle(fontSize: 10),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 3,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
-                      ),
-                      child: pw.Text(
-                        invoice.plan ?? "",
-                        style: const pw.TextStyle(fontSize: 10),
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
-                      ),
-                      child: pw.Text(
-                        "${invoice.amount?.toStringAsFixed(2)}",
-                        style: const pw.TextStyle(fontSize: 10),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
-                      ),
-                      child: pw.Text(
-                        "${invoice.amount?.toStringAsFixed(2)}",
-                        style: const pw.TextStyle(fontSize: 10),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 1,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
-                      ),
-                      child: pw.Text(
-                        "1",
-                        style: const pw.TextStyle(fontSize: 10),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.all(5),
-                      child: pw.Text(
-                        "${invoice.amount?.toStringAsFixed(2)}",
-                        style: const pw.TextStyle(fontSize: 10),
-                        textAlign: pw.TextAlign.right,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-
-            // Subtotal Row
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(width: 0.8, color: PdfColors.black),
-              ),
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.end,
-                children: [
-                  pw.Expanded(
-                    flex: 10,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-
-                      decoration: pw.BoxDecoration(
-                          border: pw.Border(
-                            right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                          ),
-                        ),
-                      child: pw.Text(
-                        "SUB TOTAL",
-                        style: pw.TextStyle(
-                          fontSize: 10,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                        textAlign: pw.TextAlign.right,
-                      ),
-                    )
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      "${invoice.amount?.toStringAsFixed(2)}",
-                      style: const pw.TextStyle(fontSize: 10),
-                      textAlign: pw.TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // CGST Row
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(width: 0.8, color: PdfColors.black),
-              ),
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.end,
-                children: [
-                  pw.Expanded(
-                    flex: 10,
-                    child: pw.Container(
-                      padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-
-                      decoration: pw.BoxDecoration(
-                          border: pw.Border(
-                            right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                          ),
-                        ),
-                      child: pw.Text(
-                        "CGST (9%)",
-                        style: pw.TextStyle(
-                          fontSize: 10,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                        textAlign: pw.TextAlign.right,
-                      ),
-                    )
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      (invoice.gst! / 2).toStringAsFixed(2),
-                      style: const pw.TextStyle(fontSize: 10),
-                      textAlign: pw.TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // SGST Row
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(width: 0.8, color: PdfColors.black),
-              ),
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.end,
-                children: [
-                  pw.Expanded(
-                    flex: 10,
-                    child:pw.Container(
-                      padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border(
-                          right: pw.BorderSide(width: 0.8, color: PdfColors.black),
-                        ),
-                      ),
-                      child:  pw.Text(
-                        "SGST (9%)",
-                        style: pw.TextStyle(
-                          fontSize: 10,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                        textAlign: pw.TextAlign.right,
-                      ),
-                    )
-
-                  ),
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.Text(
-                      (invoice.gst! / 2).toStringAsFixed(2),
-                      style: const pw.TextStyle(fontSize: 10),
-                      textAlign: pw.TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Total Row
-            pw.Container(
-              padding: const pw.EdgeInsets.all(12),
-              decoration: pw.BoxDecoration(
-                color: darkTeal,
-
-                border: pw.Border.all(width: 0.8, color: PdfColors.black),
-              ),
-              child: pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text(
-                    "NET PAYABLE",
-                    style: pw.TextStyle(
-                      color: PdfColors.white,
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  pw.Text(
-                    "${invoice.totalAmount?.toStringAsFixed(2)}",
-                    style: pw.TextStyle(
-                      color: PdfColors.white,
-                      fontWeight: pw.FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            pw.SizedBox(height: 30),
-
-            // QR Code and Payment Section
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.center,
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+          // 🔹 Background image layer
+          pw.Positioned.fill(
+          child: pw.Image(bgImage, fit: pw.BoxFit.fill),
+        ),
+        pw.Padding(
+            padding: const pw.EdgeInsets.all(35),
+              child:  pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    // QR Code Section
-                    pw.Container(
-                      width: 180,
-                      height: 200,
-                      decoration: pw.BoxDecoration(
-                        gradient: gradient,
-                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-                      ),
-                      child: pw.Padding(
-                        padding: const pw.EdgeInsets.all(1),
-                        child: pw.Container(
-                          decoration: pw.BoxDecoration(
-                            color: PdfColors.white,
-                            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+                    // Header with date and page number
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Text(
+                          getFormattedDate(),
+                          style: pw.TextStyle(
+                            fontSize: 10,
+                            color: tealColor,
                           ),
-                          padding: const pw.EdgeInsets.all(15),
-                          child: pw.Column(
-                            mainAxisAlignment: pw.MainAxisAlignment.center,
-                            children: [
-                              // 🔹 Dynamic QR Code for this invoice
-                              pw.Container(
-                                width: 120,
-                                height: 120,
-                                child: pw.BarcodeWidget(
-                                  barcode: pw.Barcode.qrCode(),
-                                  data:
-                                  "upi://pay?pa=spinecodes1@fbl&pn=Positron&cu=INR&am=${invoice.totalAmount?.toStringAsFixed(2) ?? '0.00'}&tn=${invoice.phone}",
-                                  width: 120,
-                                  height: 120,
+                        ),
+                        pw.Text(
+                          "SPINECODES | PAGE ${invoice.id}",
+                          style: pw.TextStyle(
+                            fontSize: 10,
+                            color: tealColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    pw.SizedBox(height: 30),
+
+                    // Title
+                    pw.Center(
+                      child: pw.Text(
+                        'COST',
+                        style: pw.TextStyle(
+                          fontSize: 28,
+                          fontWeight: pw.FontWeight.bold,
+                          color: tealColor,
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(height: 15),
+
+                    // Subtitle
+                    pw.Center(
+                      child: pw.Text(
+                        'The tables below detail the cost associated with plans of this application.',
+                        style: const pw.TextStyle(fontSize: 12),
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                    pw.SizedBox(height: 40),
+
+                    // Plan Title
+                    pw.Text(
+                      '${invoice.plan ?? "Subscription"} Subscription:',
+                      style: pw.TextStyle(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                        color: tealColor,
+                      ),
+                    ),
+                    pw.SizedBox(height: 5),
+
+                    pw.Text(
+                      invoice.name ?? "",
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
+                    pw.Text(
+                      invoice.address ?? "",
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
+                    pw.Text(
+                      invoice.phone ?? "",
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
+
+                    pw.SizedBox(height: 20),
+
+
+                    // Table Header
+                    pw.Container(
+                      padding: const pw.EdgeInsets.all(0),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.black, width: 0.8),
+                        color: darkTeal,
+                      ),
+                      child: pw.Row(
+                        children: [
+                          pw.Expanded(
+                            flex: 1,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  right: pw.BorderSide(width: 0.8, color: PdfColors.black),
                                 ),
                               ),
-                              pw.SizedBox(height: 10),
-                              pw.Text(
-                                "Scan QR",
+                              child: pw.Text(
+                                "SL NO",
                                 style: pw.TextStyle(
-                                  fontSize: 9,
+                                  color: PdfColors.white,
                                   fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 3,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  right: pw.BorderSide(width: 0.8, color: PdfColors.black),
                                 ),
                               ),
-                            /*  pw.Row(
+                              child: pw.Text(
+                                "DESCRIPTION",
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                ),
+                              ),
+                              child: pw.Text(
+                                "MRP",
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                ),
+                              ),
+                              child: pw.Text(
+                                "DISCOUNT RATE",
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 1,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                ),
+                              ),
+                              child: pw.Text(
+                                "QTY",
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              child: pw.Text(
+                                "AMOUNT",
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                                textAlign: pw.TextAlign.right,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+
+                    // Table Row
+                    pw.Container(
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(width: 0.8, color: PdfColors.black),
+                      ),
+                      child: pw.Row(
+                        children: [
+                          pw.Expanded(
+                            flex: 1,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
+                              ),
+                              child: pw.Text(
+                                "1",
+                                style: const pw.TextStyle(fontSize: 10),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 3,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
+                              ),
+                              child: pw.Text(
+                                invoice.plan ?? "",
+                                style: const pw.TextStyle(fontSize: 10),
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
+                              ),
+                              child: pw.Text(
+                                "${invoice.originalAmount?.toStringAsFixed(2)}",
+                                style: const pw.TextStyle(fontSize: 10),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
+                              ),
+                              child: pw.Text(
+                                "${invoice.amount?.toStringAsFixed(2)}",
+                                style: const pw.TextStyle(fontSize: 10),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 1,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(right: pw.BorderSide(width: 0.8, color: PdfColors.black)),
+                              ),
+                              child: pw.Text(
+                                "1",
+                                style: const pw.TextStyle(fontSize: 10),
+                                textAlign: pw.TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Container(
+                              padding: const pw.EdgeInsets.all(5),
+                              child: pw.Text(
+                                "${invoice.amount?.toStringAsFixed(2)}",
+                                style: const pw.TextStyle(fontSize: 10),
+                                textAlign: pw.TextAlign.right,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+
+                    // Subtotal Row
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(width: 0.8, color: PdfColors.black),
+                      ),
+                      child: pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.end,
+                        children: [
+                          pw.Expanded(
+                              flex: 10,
+                              child: pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+
+                                decoration: pw.BoxDecoration(
+                                  border: pw.Border(
+                                    right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                  ),
+                                ),
+                                child: pw.Text(
+                                  "SUB TOTAL",
+                                  style: pw.TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                  textAlign: pw.TextAlign.right,
+                                ),
+                              )
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Text(
+                              "${invoice.amount?.toStringAsFixed(2)}",
+                              style: const pw.TextStyle(fontSize: 10),
+                              textAlign: pw.TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // CGST Row
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(width: 0.8, color: PdfColors.black),
+                      ),
+                      child: pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.end,
+                        children: [
+                          pw.Expanded(
+                              flex: 10,
+                              child: pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+
+                                decoration: pw.BoxDecoration(
+                                  border: pw.Border(
+                                    right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                  ),
+                                ),
+                                child: pw.Text(
+                                  "CGST (9%)",
+                                  style: pw.TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                  textAlign: pw.TextAlign.right,
+                                ),
+                              )
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Text(
+                              (invoice.gst! / 2).toStringAsFixed(2),
+                              style: const pw.TextStyle(fontSize: 10),
+                              textAlign: pw.TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // SGST Row
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(width: 0.8, color: PdfColors.black),
+                      ),
+                      child: pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.end,
+                        children: [
+                          pw.Expanded(
+                              flex: 10,
+                              child:pw.Container(
+                                padding: const pw.EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+
+                                decoration: pw.BoxDecoration(
+                                  border: pw.Border(
+                                    right: pw.BorderSide(width: 0.8, color: PdfColors.black),
+                                  ),
+                                ),
+                                child:  pw.Text(
+                                  "SGST (9%)",
+                                  style: pw.TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                  textAlign: pw.TextAlign.right,
+                                ),
+                              )
+
+                          ),
+                          pw.Expanded(
+                            flex: 2,
+                            child: pw.Text(
+                              (invoice.gst! / 2).toStringAsFixed(2),
+                              style: const pw.TextStyle(fontSize: 10),
+                              textAlign: pw.TextAlign.right,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Total Row
+                    pw.Container(
+                      padding: const pw.EdgeInsets.all(12),
+                      decoration: pw.BoxDecoration(
+                        color: darkTeal,
+
+                        border: pw.Border.all(width: 0.8, color: PdfColors.black),
+                      ),
+                      child: pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        children: [
+                          pw.Text(
+                            "NET PAYABLE",
+                            style: pw.TextStyle(
+                              color: PdfColors.white,
+                              fontWeight: pw.FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          pw.Text(
+                            "${invoice.totalAmount?.toStringAsFixed(2)}",
+                            style: pw.TextStyle(
+                              color: PdfColors.white,
+                              fontWeight: pw.FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    pw.SizedBox(height: 30),
+
+                    // QR Code and Payment Section
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.center,
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+
+                        pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.center,
+                            children: [
+                              // QR Code Section
+                              pw.Container(
+                                width: 180,
+                                height: 200,
+                                decoration: pw.BoxDecoration(
+                                  gradient: gradient,
+                                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
+                                ),
+                                child: pw.Padding(
+                                  padding: const pw.EdgeInsets.all(1),
+                                  child: pw.Container(
+                                    decoration: pw.BoxDecoration(
+                                      color: PdfColors.white,
+                                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+                                    ),
+                                    padding: const pw.EdgeInsets.all(15),
+                                    child: pw.Column(
+                                      mainAxisAlignment: pw.MainAxisAlignment.center,
+                                      children: [
+                                        // 🔹 Dynamic QR Code for this invoice
+                                        pw.Container(
+                                          width: 120,
+                                          height: 120,
+                                          child: pw.BarcodeWidget(
+                                            barcode: pw.Barcode.qrCode(),
+                                            data:
+                                            "upi://pay?pa=spinecodes1@fbl&pn=Positron&cu=INR&am=${invoice.totalAmount?.toStringAsFixed(2) ?? '0.00'}&tn=${invoice.phone}",
+                                            width: 120,
+                                            height: 120,
+                                          ),
+                                        ),
+                                        pw.SizedBox(height: 10),
+                                        pw.Text(
+                                          "Scan QR",
+                                          style: pw.TextStyle(
+                                            fontSize: 9,
+                                            fontWeight: pw.FontWeight.bold,
+                                          ),
+                                        ),
+                                        /*  pw.Row(
                                   children: [
                                     pw.Text(
                                       "spinecodes1@fbl",
@@ -592,62 +655,50 @@ class InvoicePdfGenerator {
                                   ]
                               ),
 */
-                            ],
-                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              pw.SizedBox(height: 6),
+
+                              pw.Text(
+                                "Scan & Pay using any UPI App",
+                                style: pw.TextStyle(
+                                  color: PdfColors.blue500,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              pw.SizedBox(height: 6),
+                              pw.Image(paymentMethords, width: 165, height: 165),
+
+                            ]
                         ),
-                      ),
-                    ),
-                    pw.SizedBox(height: 6),
-
-                    pw.Text(
-                      "Scan & Pay using any UPI App",
-                      style: pw.TextStyle(
-                        color: PdfColors.blue500,
-                        fontWeight: pw.FontWeight.bold,
-                        fontSize: 11,
-                      ),
-                    ),
-                    pw.SizedBox(height: 6),
 
 
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.center,
-                      children: [
-                        pw.SizedBox(width: 2),
-
-                        pw.Image(phonepeImage, width: 13, height: 13),
-                        pw.SizedBox(width: 10),
-                        pw.Image(gpayImage, width: 13, height: 13),
-                        pw.SizedBox(width: 10),
-                        pw.Image(paytmImage, width: 40, height: 40),
-                      ],
-                    ),
-                  ]
-                ),
+                        pw.SizedBox(width: 20),
 
 
-                pw.SizedBox(width: 20),
-
-
-                pw.Container(
-                  width: 180,
-                  height: 200,
-                  decoration: pw.BoxDecoration(
-                    gradient: gradient, // Outer gradient background
-                    borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-                  ),
-                  child: pw.Padding(
-                    padding: const pw.EdgeInsets.all(1),
-                    child: pw.Container(
-                      decoration: pw.BoxDecoration(
-                        color: PdfColors.white,
-                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
-                      ),
-                      padding: const pw.EdgeInsets.all(15),
-                      child: pw.Column(
-                        mainAxisAlignment: pw.MainAxisAlignment.center,
-                        children: [
-                          pw.Container(
+                        pw.Container(
+                          width: 180,
+                          height: 200,
+                          decoration: pw.BoxDecoration(
+                            gradient: gradient, // Outer gradient background
+                            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
+                          ),
+                          child: pw.Padding(
+                            padding: const pw.EdgeInsets.all(1),
+                            child: pw.Container(
+                              decoration: pw.BoxDecoration(
+                                color: PdfColors.white,
+                                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+                              ),
+                              padding: const pw.EdgeInsets.all(15),
+                              child: pw.Column(
+                                mainAxisAlignment: pw.MainAxisAlignment.center,
+                                children: [
+                                  /* pw.Container(
                             width: 60,
                             height: 60,
                             decoration: pw.BoxDecoration(
@@ -664,51 +715,62 @@ class InvoicePdfGenerator {
                                 ),
                               ),
                             ),
-                          ),
-                          pw.SizedBox(height: 15),
-                          pw.Text(
-                            "Click & Pay using any UPI",
-                            style: const pw.TextStyle(fontSize: 9,color: PdfColors.grey),
-                            textAlign: pw.TextAlign.center,
-                          ),
-                          pw.SizedBox(height: 15),
+                          ),*/
 
-                          pw.UrlLink(
-                            destination:
-                            "https://upiredirect-as7oypep4q-uc.a.run.app/pay?amount=${invoice.totalAmount?.toStringAsFixed(2) ?? '0.00'}&phone_number=${invoice.phone}&invoice_number=${invoice.id}",
-                            child: pw.Container(
-                              padding: const pw.EdgeInsets.symmetric(
-                                horizontal: 30,
-                                vertical: 12,
-                              ),
-                              decoration: pw.BoxDecoration(
-                                color: darkTeal,
-                                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(7)),
-                              ),
-                              child: pw.Text(
-                                "Pay Now",
-                                style: pw.TextStyle(
-                                  color: PdfColors.white,
-                                  fontWeight: pw.FontWeight.bold,
-                                  fontSize: 12,
-                                ),
+                                  pw.Image(
+                                    selectedPayImage,
+                                    width: 55,
+                                    height: 55,
+                                  ),
+
+
+                                  pw.SizedBox(height: 15),
+                                  pw.Text(
+                                    "Click & Pay using any UPI",
+                                    style: const pw.TextStyle(fontSize: 9,color: PdfColors.grey),
+                                    textAlign: pw.TextAlign.center,
+                                  ),
+                                  pw.SizedBox(height: 15),
+
+                                  pw.UrlLink(
+                                    destination:
+                                    "https://upiredirect-as7oypep4q-uc.a.run.app/pay?amount=${invoice.totalAmount?.toStringAsFixed(2) ?? '0.00'}&phone_number=${invoice.phone}&invoice_number=${invoice.id}",
+                                    child: pw.Container(
+                                      padding: const pw.EdgeInsets.symmetric(
+                                        horizontal: 30,
+                                        vertical: 12,
+                                      ),
+                                      decoration: pw.BoxDecoration(
+                                        color: darkTeal,
+                                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(7)),
+                                      ),
+                                      child: pw.Text(
+                                        "Pay Now",
+                                        style: pw.TextStyle(
+                                          color: PdfColors.white,
+                                          fontWeight: pw.FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+
+                        // Pay Now Section
+
+                      ],
                     ),
-                  ),
-                ),
-
-                // Pay Now Section
-
-              ],
-            ),
 
 
-          ],
-        ),
+                  ],
+                )),
+
+        ]),
+        ) ,
       ),
     );
 
