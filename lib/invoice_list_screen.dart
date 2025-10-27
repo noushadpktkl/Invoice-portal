@@ -16,7 +16,6 @@ class InvoiceListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<InvoiceFormProvider>(context);
-    final hasFilters = provider.hasActiveFilters;
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -72,14 +71,14 @@ class InvoiceListScreen extends StatelessWidget {
                         children: [
 
                           InkWell(
-                            onTap: hasFilters ? provider.clearAllFilters : null,
+                            onTap: provider.clearAllFilters ,
                             borderRadius: BorderRadius.circular(8), // optional: adds ripple effect nicely
                             child: Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Icon(
                                 Icons.restart_alt_sharp,
                                 size: 24,
-                                color: hasFilters ? Colors.black87 : Colors.grey, // optional: show disabled color
+                                color: Colors.black87 , // optional: show disabled color
                               ),
                             ),
                           ),
@@ -165,18 +164,16 @@ class InvoiceListScreen extends StatelessWidget {
                               buttonHeight: 50,
                               popUpTitle: false,
                               title: 'App Name',
-                              items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
+                              items: [ ...provider.appList.map((app) => app.appName).toList()],
                               onItemSelected: (value) {
-                                if (value == 'All Apps') {
-                                  provider.setAppNameFilter(null);
-                                } else {
+
                                   final selectedApp = provider.appList.firstWhere(
                                         (app) => app.appName == value,
                                   );
                                   provider.setAppNameFilter(selectedApp.appName);
                                   provider.applyFilters();
 
-                                }
+
                               },
                               selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
                               showCheckmark: true,
@@ -218,7 +215,7 @@ class InvoiceListScreen extends StatelessWidget {
                       Row(
                         children: [
                           TextButton(
-                              onPressed: hasFilters ? provider.clearAllFilters : null,
+                              onPressed:  provider.clearAllFilters ,
 
                               child: Icon(Icons.restart_alt_sharp,size: 30,color: Colors.black87,)
                           ),

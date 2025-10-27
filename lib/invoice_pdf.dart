@@ -185,8 +185,7 @@ final bgWin = pw.MemoryImage(
                             pw.Text(
                               "SPINECODES SOLUTIONS LLP",
                               style: pw.TextStyle(
-                                fontSize: 12,
-                                fontWeight: pw.FontWeight.bold,
+                                fontSize: 11,
                                 color: PdfColors.black,
                               ),
                             ),
@@ -207,13 +206,14 @@ final bgWin = pw.MemoryImage(
 
                             children: [
                             pw.Text(
-                              '${invoice.plan ?? "Subscription"} Subscription:',
+                              'CUSTOMER',
                               style: pw.TextStyle(
-                                fontSize: 14,
-                                fontWeight: pw.FontWeight.bold,
-                                color: tealColor,
+                                fontSize: 11,
+                               // fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.black,
                               ),
                             ),
+                              pw.SizedBox(height: 5),
                             pw.Text(
                               invoice.name ?? "",
                               style: const pw.TextStyle(fontSize: 10),
