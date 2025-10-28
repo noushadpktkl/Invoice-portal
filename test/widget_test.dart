@@ -13,8 +13,8 @@ import 'package:positron_invoice_portal/main.dart';
 void main() {
 
   final params = Uri.base.queryParameters;
-  // final tokenId = params['ID'] ?? '';
-  final tokenId = '1761304415749';
+   final tokenId = params['ID'] ?? '';
+//  final tokenId = '1761304415749';
 
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
