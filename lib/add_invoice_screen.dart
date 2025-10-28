@@ -302,8 +302,7 @@ class AddInvoiceForm extends StatelessWidget {
                                         color: Colors.white,
                                         strokeWidth: 2,
                                       ),
-                                    )
-                                        : Text(
+                                    ) : Text(
                                       'Generate Invoice',
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
