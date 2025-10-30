@@ -112,6 +112,7 @@ class AddInvoiceForm extends StatelessWidget {
                             keyboardType: TextInputType.phone,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
                             ],
                             decoration: _inputDecoration('Enter Phone'),
                             validator: (value) {
