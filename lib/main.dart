@@ -31,7 +31,6 @@ Future<void> main() async {
   FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   final params = Uri.base.queryParameters;
   final tokenId = params['ID'] ?? '';
-  //final tokenId = '1761304415749';
   runApp( MyApp(tokenId: tokenId,));
 }
 

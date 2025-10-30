@@ -36,7 +36,7 @@ class _SplashScreenState extends State<SplashScreen> {
       final uri = Uri.parse(html.window.location.href);
 
       setState(() {
-        userId = uri.queryParameters['userId'];
+        userId = uri.queryParameters['ID'];
         fromPage = uri.queryParameters['fromPage'];
       });
 
@@ -56,8 +56,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
       if (mounted) {
         // Check if tokenId from constructor or userId from URL exists
-        //final effectiveTokenId = userId;
-        final effectiveTokenId = '1761304415749';
+        final effectiveTokenId = userId;
 
 
         if (effectiveTokenId == null || effectiveTokenId.isEmpty) {
