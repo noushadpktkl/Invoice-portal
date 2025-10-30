@@ -17,17 +17,26 @@ class InvoicePdfGenerator {
   static Future<Uint8List> generateOnly(InvoiceModel invoice) async {
     final pdf = pw.Document();
 
+    // String getFormattedDate() {
+    //   if (invoice.addedTime == null) return "";
+    //
+    //   final DateTime dateTime = invoice.addedTime!.toDate();
+    //   final months = [
+    //     'January', 'February', 'March', 'April', 'May', 'June',
+    //     'July', 'August', 'September', 'October', 'November', 'December'
+    //   ];
+    //   return "${months[dateTime.month - 1]} ${dateTime.year}";
+    // }
     String getFormattedDate() {
-      if (invoice.addedTime == null) return "October 2025";
+      if (invoice.addedTime == null) return "";
 
       final DateTime dateTime = invoice.addedTime!.toDate();
-      final months = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      return "${months[dateTime.month - 1]} ${dateTime.year}";
-    }
+      final day = dateTime.day.toString().padLeft(2, '0');
+      final month = dateTime.month.toString().padLeft(2, '0');
+      final year = dateTime.year.toString();
 
+      return "$day/$month/$year";
+    }
 
     // Define colors
     final darkTeal = invoice.appColor != null
@@ -206,7 +215,7 @@ final bgWin = pw.MemoryImage(
 
                             children: [
                             pw.Text(
-                              'CUSTOMER',
+                              'BILL TO',
                               style: pw.TextStyle(
                                 fontSize: 11,
                                // fontWeight: pw.FontWeight.bold,

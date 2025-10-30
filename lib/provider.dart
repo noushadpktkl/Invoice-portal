@@ -222,7 +222,7 @@ class InvoiceFormProvider extends ChangeNotifier {
 
         for (var doc in querySnapshot.docs) {
           plansList.add(
-            PlanModel.fromMap(doc.id, doc.data() as Map<String, dynamic>),
+            PlanModel.fromMap(doc.id, doc.data()),
           );
         }
         notifyListeners();
