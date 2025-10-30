@@ -289,8 +289,9 @@ class InvoiceFormProvider extends ChangeNotifier {
           ? existingInvoice!.id
           : DateTime.now().millisecondsSinceEpoch.toString();
 
-      double gst = ((selectedPlan!.planAmount ?? 0) * 18 / 100);
+
       int qty = int.tryParse(quantityController.text) ?? 0;
+      double gst = (((selectedPlan!.planAmount ?? 0) * qty) * 18 / 100);
       double netAmount = (selectedPlan!.planAmount ?? 0) * qty;
       double totalAmount = netAmount + gst;
 

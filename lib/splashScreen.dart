@@ -37,6 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
       setState(() {
         userId = uri.queryParameters['ID'];
+        // userId = "1757415291035";
         fromPage = uri.queryParameters['fromPage'];
       });
 

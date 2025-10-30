@@ -156,7 +156,7 @@ final bgWin = pw.MemoryImage(
                     // Title
                     pw.Center(
                       child: pw.Text(
-                        'INVOICE',
+                        'PROFORMA INVOICE',
                         style: pw.TextStyle(
                           fontSize: 28,
                           fontWeight: pw.FontWeight.bold,
