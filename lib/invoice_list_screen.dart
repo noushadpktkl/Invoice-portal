@@ -11,7 +11,7 @@ import 'dropDown_widget.dart';
 import 'invoice_pdf.dart';
 
 class InvoiceListScreen extends StatelessWidget {
-  const InvoiceListScreen({Key? key}) : super(key: key);
+  const InvoiceListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -158,22 +158,26 @@ class InvoiceListScreen extends StatelessWidget {
                       Row(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(top:14),
+                            padding: const EdgeInsets.only(top: 14),
                             child: CommonDropdownPopup(
                               width: 180,
                               buttonHeight: 50,
                               popUpTitle: false,
                               title: 'App Name',
-                              items: [ ...provider.appList.map((app) => app.appName).toList()],
+                              items: [
+                                'All Apps',
+                                ...provider.appList.map((app) => app.appName).toList(),
+                              ],
                               onItemSelected: (value) {
-
+                                if (value == 'All Apps') {
+                                  provider.setAppNameFilter(null); // Clear filter
+                                } else {
                                   final selectedApp = provider.appList.firstWhere(
                                         (app) => app.appName == value,
                                   );
                                   provider.setAppNameFilter(selectedApp.appName);
-                                  provider.applyFilters();
-
-
+                                }
+                                provider.applyFilters();
                               },
                               selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
                               showCheckmark: true,

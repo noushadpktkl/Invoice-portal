@@ -134,7 +134,7 @@ class InvoiceFormProvider extends ChangeNotifier {
 
       if (value.docs.isNotEmpty) {
         for (var elements in value.docs) {
-          Map<String, dynamic> map = elements.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = elements.data();
           String name = map['NAME'] ?? "";
           String phone = map['PHONE'] ?? "";
           String id = map['ID'] ?? "";
@@ -509,7 +509,12 @@ class InvoiceFormProvider extends ChangeNotifier {
     }
 
     // Apply app name filter
-    if (_selectedFilteredAppName != null && _selectedFilteredAppName!.isNotEmpty) {
+    // if (_selectedFilteredAppName != null && _selectedFilteredAppName!.isNotEmpty) {
+    //   query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+    // }
+    if (_selectedFilteredAppName != null &&
+        _selectedFilteredAppName!.isNotEmpty &&
+        _selectedFilteredAppName != 'All Apps') {
       query = query.where('APP', isEqualTo: _selectedFilteredAppName);
     }
 

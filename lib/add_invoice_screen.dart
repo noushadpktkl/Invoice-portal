@@ -238,7 +238,7 @@ class AddInvoiceForm extends StatelessWidget {
                               width: width / 5,
                               height: 50,
                               child: Consumer<InvoiceFormProvider>(
-                                builder: (context, provider, _) {
+                                builder: (context5, provider, _) {
                                   return ElevatedButton(
                                     onPressed: provider.isInvoiceGeneratingLoading
                                         ? null
@@ -266,9 +266,6 @@ class AddInvoiceForm extends StatelessWidget {
                                             ),
                                           );
 
-                                          // Navigate back
-                                          Navigator.pop(context);
-
                                         } catch (e) {
                                           // Error message
                                           if (!context.mounted) return;
@@ -283,6 +280,11 @@ class AddInvoiceForm extends StatelessWidget {
                                               duration: const Duration(seconds: 3),
                                             ),
                                           );
+                                        }finally{
+                                          // Navigate back
+                                          if (!context.mounted) return;
+                                          Navigator.pop(context);
+
                                         }
                                       }
                                     },
