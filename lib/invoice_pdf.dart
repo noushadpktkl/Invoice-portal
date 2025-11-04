@@ -227,11 +227,19 @@ final bgWin = pw.MemoryImage(
                               invoice.name ?? "",
                               style: const pw.TextStyle(fontSize: 10),
                             ),
-                            pw.Text(
-                              invoice.address ?? "",
-                              style: const pw.TextStyle(fontSize: 10),
-                            ),
-                            pw.Text(
+                              pw.ConstrainedBox(
+                                constraints: const pw.BoxConstraints(
+                                  minWidth: 100,
+                                  maxWidth: 200, // will only expand up to this width if needed
+                                ),
+                                child: pw.Text(
+                                  invoice.address ?? "",
+                                  style: const pw.TextStyle(fontSize: 10),
+                                  softWrap: true, // allows text wrapping within max width
+                                ),
+                              ),
+
+                              pw.Text(
                               invoice.phone ?? "",
                               style: const pw.TextStyle(fontSize: 10),
                             ),
