@@ -51,6 +51,9 @@ dependencies:
   url_launcher: ^6.3.2
   collection: ^1.19.1
   flutter_svg: ^2.2.1
+  algolia_client_search: ^1.36.1
+  shimmer: ^3.0.0
+
 
 
 

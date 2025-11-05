@@ -15,6 +15,8 @@ import 'package:positron_invoice_portal/PaymentGateway/Service.dart';
 import 'package:positron_invoice_portal/invoice_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../algolia_extension/panchayath_search_index.dart';
+
 
 class PaymentProvider extends ChangeNotifier {
   final _db = FirebaseFirestore.instance;
@@ -287,6 +289,248 @@ class PaymentProvider extends ChangeNotifier {
       }
     }
   }
+
+
+
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController mobileNumberController = TextEditingController();
+  final TextEditingController panchayathController = TextEditingController();
+
+  String panchayathId = "";
+  String district = "";
+
+  // --- Error messages ---
+  String? nameError;
+  String? mobileError;
+  String? panchayathError;
+
+  bool isExpandedPanchayathMunicipalityCorp = false;
+
+  void togglePanchayathMunicipalityCorpDropdown(value) {
+    isExpandedPanchayathMunicipalityCorp = value;
+    notifyListeners();
+  }
+
+  int panchayathDataPerPage = 10;
+
+  List<Map<String, dynamic>> searchedStylesPanchayathList = [];
+  bool panchayathSearchLoading = false;
+  bool isPanchayathSearchLoadingMoreLoding = false;
+  bool panchyathSearchHasMore = true;
+  String currentPanchayathQuery = '';
+  int _panchayathPage = 0;
+  int _nbPages = 0;
+
+  final panchayathService = PanchayathSearchIndex();
+
+  /// Perform a fresh search (resets list, page = 0)
+  Future<void> searchPanchayath(String query) async {
+    currentPanchayathQuery = query.toLowerCase().trim();
+    _panchayathPage = 0;
+    _nbPages = 0;
+    panchyathSearchHasMore = true;
+    searchedStylesPanchayathList.clear();
+    panchayathSearchLoading = true;
+    notifyListeners();
+
+    try {
+      final res = await panchayathService.searchPanchayath(query: currentPanchayathQuery, page: _panchayathPage, hitsPerPage: panchayathDataPerPage);
+
+      final hits = (res["hits"] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      _nbPages = (res["nbPages"] as int?) ?? 0;
+      _panchayathPage = (res["page"] as int?) ?? 0;
+
+      _mergeAndDedupPanchayath(hits);
+      // hasMore = whether there are more pages after current
+      panchyathSearchHasMore = _panchayathPage < (_nbPages - 1);
+    } catch (e, st) {
+      debugPrint('Search error: $e\n$st');
+      // keep previous state; consider exposing error state if you want
+      panchyathSearchHasMore = false;
+    } finally {
+      panchayathSearchLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMorePanchayath() async {
+    if (panchayathSearchLoading || isPanchayathSearchLoadingMoreLoding || !panchyathSearchHasMore || currentPanchayathQuery.isEmpty) return;
+    isPanchayathSearchLoadingMoreLoding = true;
+
+    try {
+      final nextPage = _panchayathPage + 1;
+      final res = await panchayathService.searchPanchayath(query: currentPanchayathQuery, page: nextPage, hitsPerPage: panchayathDataPerPage);
+
+      final hits = (res["hits"] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      _nbPages = (res["nbPages"] as int?) ?? _nbPages;
+      _panchayathPage = (res["page"] as int?) ?? nextPage;
+
+      _mergeAndDedupPanchayath(hits);
+      panchyathSearchHasMore = _panchayathPage < (_nbPages - 1);
+    } catch (e, st) {
+      debugPrint('Load more error: $e\n$st');
+      // failed to load more -> keep current page; optionally set hasMore = false
+    } finally {
+      isPanchayathSearchLoadingMoreLoding = false;
+      notifyListeners();
+    }
+  }
+
+  /// Clear everything
+  void clearSearchedPanchayathDatas() {
+    searchedStylesPanchayathList.clear();
+    currentPanchayathQuery = '';
+    _panchayathPage = 0;
+    _nbPages = 0;
+    panchyathSearchHasMore = true;
+    panchayathSearchLoading = false;
+    isPanchayathSearchLoadingMoreLoding = false;
+    notifyListeners();
+  }
+
+  /// Merge new hits and remove duplicates by objectID (Algolia standard)
+  void _mergeAndDedupPanchayath(List<Map<String, dynamic>> newHits) {
+    if (newHits.isEmpty) return;
+    final existingIds = searchedStylesPanchayathList.map((h) => h['objectID']?.toString() ?? '').toSet();
+
+    final filtered = newHits.where((h) {
+      final id = h['objectID']?.toString() ?? '';
+      return id.isNotEmpty && !existingIds.contains(id);
+    }).toList();
+    if (filtered.isNotEmpty) {
+      searchedStylesPanchayathList.addAll(filtered);
+      notifyListeners();
+    }
+  }
+
+  /////////////////////////////////////////////////////////////////////////////////////////////
+  /////////////////////////////////////////////////////////////////////////////////////////////
+  /// --- Validate Form -----------------------------------------------------------------------
+
+  bool validateForm() {
+    bool isValid = true;
+
+    // Name validation
+    if (nameController.text.trim().isEmpty) {
+      nameError = "Please enter your name";
+      isValid = false;
+    } else {
+      nameError = null;
+    }
+
+    // Mobile validation
+    if (mobileNumberController.text.trim().isEmpty) {
+      mobileError = "Please enter your mobile number";
+      isValid = false;
+    } else if (mobileNumberController.text.trim().length != 10) {
+      mobileError = "Please enter a valid 10-digit number";
+      isValid = false;
+    } else {
+      mobileError = null;
+    }
+
+
+    if (panchayathController.text.isNotEmpty) {
+      panchayathError = "Please select your panchayath";
+      isValid = false;
+    } else {
+      panchayathError = null;
+    }
+
+    notifyListeners();
+    return isValid;
+  }
+
+  void selectPanchayathMunicipalityCorp(String panchayathName, String panchayathNo, String districtName) {
+    panchayathController.text = panchayathName.toLowerCase().trim();
+    panchayathId = panchayathNo.trim();
+    district = districtName;
+    panchayathError = null; // clear error on selection
+    isExpandedPanchayathMunicipalityCorp = false;
+    notifyListeners();
+  }
+
+
+  String? selectedAlliance;
+
+  bool isLoading = false;
+
+  final List<String> allianceOptions = ["UDF", "LDF", "NDA", "INDEPENDENT"];
+
+  final Map<String, String> appLinks = {
+    "UDF": "https://pollster-deeplink-395736832032.us-central1.run.app/Pollster",
+    "LDF": "https://votepulse-deeplink-395736832032.us-central1.run.app/Votepulse",
+    "NDA": "https://votemitra-deeplink-395736832032.us-central1.run.app/VoteMitra",
+    "INDEPENDENT": "https://winward-deeplink-395736832032.us-central1.run.app/WinWard",
+  };
+
+  /// 🧩 Validate all fields
+  bool validateFields(String? panchayath) {
+    nameError = nameController.text.trim().isEmpty ? "Please enter your name" : null;
+    mobileError = mobileNumberController.text.trim().length != 10 ? "Enter valid 10-digit number" : null;
+    panchayathError = panchayath == null ? "Please select your panchayath" : null;
+
+    if (selectedAlliance == null) {
+      panchayathError ??= "Please select alliance";
+    }
+
+    notifyListeners();
+    return nameError == null && mobileError == null && panchayathError == null && selectedAlliance != null;
+  }
+
+  /// 🧾 Save registration data to Firestore
+  Future<void> submitRegistration() async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      await FirebaseFirestore.instance.collection("REGISTRATIONS").add({
+        "name": nameController.text.trim(),
+        "mobile": mobileNumberController.text.trim(),
+        "panchayath": panchayathController.text,
+        "district": district,
+        "alliance": selectedAlliance,
+        "timestamp": DateTime.now(),
+      });
+
+      debugPrint("✅ Registration added successfully");
+
+      // 🔹 Clear controllers and selections
+      nameController.clear();
+      mobileNumberController.clear();
+      panchayathController.clear();
+      district = "";
+      panchayathId = "";
+      await openAppLink();
+      selectedAlliance = null;
+      notifyListeners();
+    } on FirebaseException catch (e) {
+      debugPrint("❌ Firebase Error: ${e.code} - ${e.message}");
+    } catch (e) {
+      debugPrint("❌ Unknown Error: $e");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+  /// 🌐 Open Play Store link
+  Future<void> openAppLink() async {
+    final link = appLinks[selectedAlliance];
+    print("selectedAlliance - $selectedAlliance -- ");
+    print("linkeeeee - $link -- ");
+    if (link != null) {
+      final uri = Uri.parse(link);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    }
+  }
+
+
+
 }
 
 Future<void> launchUrlUPI(BuildContext context, Uri _url) async {

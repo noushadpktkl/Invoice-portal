@@ -2,12 +2,14 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:positron_invoice_portal/provider.dart';
+import 'package:positron_invoice_portal/registration_list.dart';
 import 'package:positron_invoice_portal/splashScreen.dart';
 import 'package:positron_invoice_portal/view/grouping/grouping_portal.dart';
 import 'package:provider/provider.dart';
 
 import 'PaymentGateway/PaymentProvider.dart' show PaymentProvider;
 import 'add_invoice_screen.dart';
+import 'app_link_screen.dart';
 import 'invoice_list_screen.dart';
 import 'login_screen.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -27,6 +29,17 @@ Future<void> main() async {
       measurementId: "G-3ENBT5R6P9",
     ),
   );
+  // await Firebase.initializeApp(
+  //   options: const FirebaseOptions(
+  //       apiKey: "AIzaSyDU7NsLz8Ns8uELRf-Dg9nuIy0kHm7WrM4",
+  //       authDomain: "positron-registration.firebaseapp.com",
+  //       projectId: "positron-registration",
+  //       storageBucket: "positron-registration.firebasestorage.app",
+  //       messagingSenderId: "329705105259",
+  //       appId: "1:329705105259:web:0a490b677c21a0839bce2e",
+  //       measurementId: "G-K8S1CSGPGK"
+  //   ),
+  // );
   // Optional: initialize analytics
   FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   final params = Uri.base.queryParameters;
@@ -52,12 +65,13 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
 
-        title: 'Invoice Generator',
+        title: 'Positron Registration',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
-        // home: SplashScreen(),
+        // home: RegistrationListPage(),
+        // home: AppLinkScreen(),
         home:SplashScreen(),
       ),
     );

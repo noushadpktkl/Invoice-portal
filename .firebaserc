@@ -7,9 +7,26 @@
       "hosting": {
         "pollster-admin": [
           "pollster-admin-portal"
+        ],
+        "registration": [
+          "positron-registration"
+        ],
+        "registration-listing": [
+          "registrations-list"
+        ]
+      }
+    },
+    "positron-registration": {
+      "hosting": {
+        "registration": [
+          "positron-registration"
+        ],
+        "registration-listing": [
+          "registrations-list"
         ]
       }
     }
   },
-  "etags": {}
+  "etags": {},
+  "dataconnectEmulatorConfig": {}
 }
