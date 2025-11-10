@@ -6,8 +6,10 @@ import 'PaymentGateway/PaymentProvider.dart';
 import 'app_link_screen.dart';
 
 class PanchayathSearchableDropdown extends StatelessWidget {
+  final VoidCallback? onFocus; // ✅ new parameter
   final ScrollController _scrollController = ScrollController();
-  PanchayathSearchableDropdown({super.key});
+
+  PanchayathSearchableDropdown({super.key, this.onFocus});
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +22,13 @@ class PanchayathSearchableDropdown extends StatelessWidget {
           isRequired: false,
           controller: styleProvider.panchayathController,
           onTap: () {
+            onFocus?.call(); // ✅ triggers scroll from parent
             if (styleProvider.panchayathController.text.isNotEmpty) {
               styleProvider.togglePanchayathMunicipalityCorpDropdown(true);
             }
           },
           onChanged: (p0) {
+            onFocus?.call(); // ✅ triggers scroll again when typing
             if (p0.isNotEmpty) {
               styleProvider.searchPanchayath(p0.trim());
               styleProvider.togglePanchayathMunicipalityCorpDropdown(true);
@@ -96,7 +100,7 @@ class PanchayathSearchableDropdown extends StatelessWidget {
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                                 child: Text(
-                                  panchayath.toString(),
+                                  panchayath.toString().toUpperCase(),
                                   style: GoogleFonts.inter(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,

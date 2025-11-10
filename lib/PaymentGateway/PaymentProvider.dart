@@ -443,7 +443,7 @@ class PaymentProvider extends ChangeNotifier {
   }
 
   void selectPanchayathMunicipalityCorp(String panchayathName, String panchayathNo, String districtName) {
-    panchayathController.text = panchayathName.toLowerCase().trim();
+    panchayathController.text = panchayathName.toUpperCase().trim();
     panchayathId = panchayathNo.trim();
     district = districtName;
     panchayathError = null; // clear error on selection

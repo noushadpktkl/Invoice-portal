@@ -71,8 +71,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
         // home: RegistrationListPage(),
-        // home: AppLinkScreen(),
-        home:SplashScreen(),
+        home: AppLinkScreen(),
+        // home:SplashScreen(),
       ),
     );
   }

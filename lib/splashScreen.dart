@@ -10,7 +10,7 @@ import 'dart:html' as html; // Add this import for web
 class SplashScreen extends StatefulWidget {
   // String? tokenId; // Make it nullable
 
-  SplashScreen({super.key});
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();

@@ -5,8 +5,25 @@ import 'package:provider/provider.dart';
 import 'PaymentGateway/PaymentProvider.dart';
 import 'panchayath_searching.dart';
 
-class AppLinkScreen extends StatelessWidget {
+class AppLinkScreen extends StatefulWidget {
   const AppLinkScreen({super.key});
+
+  @override
+  State<AppLinkScreen> createState() => _AppLinkScreenState();
+}
+
+class _AppLinkScreenState extends State<AppLinkScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  void _scrollToField(BuildContext context, double offset, {bool extraScroll = false}) {
+    Future.delayed(const Duration(milliseconds: 300), () {
+      _scrollController.animateTo(
+        offset + (extraScroll ? 150 : 0),
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,150 +34,206 @@ class AppLinkScreen extends StatelessWidget {
       canPop: false,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: Center(
-          child: Container(
-            width: isLandscape ? size.width * 0.5 : size.width,
-            padding: const EdgeInsets.all(20),
-            child: SingleChildScrollView(
-              child: Card(
-                elevation: 8,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Consumer<PaymentProvider>(
-                    builder: (context, provider, _) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          /// 🌈 Logo
-                          Container(
-                            height: 130,
-                            decoration: const BoxDecoration(
-                              image: DecorationImage(
-                                image: AssetImage("assets/positron.png"),
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          /// ✨ Title
-                          Text(
-                            "Registration Form",
-                            style: GoogleFonts.poppins(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.teal.shade700,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          /// 🧍 Name & Mobile
-                          CustomTextFormField(
-                            controller: provider.nameController,
-                            label: "Name",
-                            isRequired: true,
-                            width: double.infinity,
-                          ),
-                          if (provider.nameError != null)
-                            _errorText(provider.nameError!),
-
-                          const SizedBox(height: 16),
-                          CustomTextFormField(
-                            controller: provider.mobileNumberController,
-                            label: "Mobile Number",
-                            isRequired: true,
-                            inputFormatter: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(10)
-                            ],
-                            keyboardType: TextInputType.phone,
-                            width: double.infinity,
-                          ),
-                          if (provider.mobileError != null)
-                            _errorText(provider.mobileError!),
-
-                          const SizedBox(height: 16),
-
-                          /// 🏘 Panchayath
-                          PanchayathSearchableDropdown(),
-                          if (provider.panchayathError != null)
-                            _errorText(provider.panchayathError!),
-
-                          const SizedBox(height: 20),
-
-                          /// ⚙️ Alliance Dropdown
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey.shade300),
-                              borderRadius: BorderRadius.circular(12),
-                              color: Colors.grey.shade50,
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                value: provider.selectedAlliance,
-                                hint: Text(
-                                  "Select Alliance",
-                                  style: GoogleFonts.inter(color: Colors.grey.shade600, fontSize: 16),
-                                ),
-                                items: provider.allianceOptions
-                                    .map((e) => DropdownMenuItem(
-                                  value: e,
-                                  child: Text(
-                                    e,
-                                    style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w500),
+        resizeToAvoidBottomInset: true, // ✅ makes screen shift with keyboard
+        body: SafeArea(
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(), // dismiss keyboard
+            child: Center(
+              child: Container(
+                width: isLandscape ? size.width * 0.5 : size.width,
+                padding: const EdgeInsets.all(20),
+                child:LayoutBuilder(
+                    builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      controller: _scrollController,
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.of(context).viewInsets.bottom + 50,
+                      ),
+                      child: Card(
+                        elevation: 8,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Consumer<PaymentProvider>(
+                            builder: (context, provider, _) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  /// 🌈 Logo
+                                  Container(
+                                    height: 130,
+                                    decoration: const BoxDecoration(
+                                      image: DecorationImage(
+                                        image: AssetImage("assets/positron.png"),
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                                   ),
-                                ))
-                                    .toList(),
-                                onChanged: (value) {
-                                  provider.selectedAlliance = value;
-                                  provider.notifyListeners();
-                                },
-                              ),
-                            ),
-                          ),
+                                  const SizedBox(height: 20),
 
-                          const SizedBox(height: 30),
-
-                          /// 📥 Download Button
-                          provider.isLoading
-                              ? const CircularProgressIndicator()
-                              : ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 30),
-                            ),
-                            onPressed: () async {
-                              FocusScope.of(context).unfocus();
-                              final panchayath = context.read<PaymentProvider>().selectedAlliance;
-
-                              if (provider.validateFields(panchayath)) {
-                                await provider.submitRegistration();
-
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Registration successful! Redirecting..."),
-                                    backgroundColor: Colors.green,
+                                  /// ✨ Title
+                                  Text(
+                                    "Registration Form",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.teal.shade700,
+                                    ),
                                   ),
-                                );
-                              }
+                                  const SizedBox(height: 20),
+
+                                  /// 🧍 Name
+                                  CustomTextFormField(
+                                    controller: provider.nameController,
+                                    label: "Name",
+                                    isRequired: true,
+                                    width: double.infinity,
+                                    onTap: () {
+                                      _scrollToField(context, 100);
+                                    },
+                                  ),
+                                  if (provider.nameError != null)
+                                    _errorText(provider.nameError!),
+
+                                  const SizedBox(height: 16),
+
+                                  /// 📞 Mobile Number
+                                  CustomTextFormField(
+                                    controller: provider.mobileNumberController,
+                                    label: "Mobile Number",
+                                    isRequired: true,
+                                    inputFormatter: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                      LengthLimitingTextInputFormatter(10)
+                                    ],
+                                    keyboardType: TextInputType.phone,
+                                    width: double.infinity,
+                                    onTap: () {
+                                      _scrollToField(context, 200); // ✅ scrolls up when focused
+                                    },
+                                  ),
+                                  if (provider.mobileError != null)
+                                    _errorText(provider.mobileError!),
+
+                                  const SizedBox(height: 16),
+
+                                  /// 🏘 Panchayath
+                                  PanchayathSearchableDropdown(
+                                    onFocus: () {
+                                      _scrollToField(context, 250,); // ✅ scroll higher when focusing panchayath
+                                    },
+                                  ),
+                                  if (provider.panchayathError != null)
+                                    _errorText(provider.panchayathError!),
+
+                                  const SizedBox(height: 20),
+
+                                  /// ⚙️ Alliance Dropdown
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      border:
+                                      Border.all(color: Colors.grey.shade300),
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: Colors.grey.shade50,
+                                    ),
+                                    child: DropdownButtonHideUnderline(
+                                      child: DropdownButton<String>(
+                                        value: provider.selectedAlliance,
+                                        hint: Text(
+                                          "Select Alliance",
+                                          style: GoogleFonts.inter(
+                                              color: Colors.grey.shade600,
+                                              fontSize: 16),
+                                        ),
+                                        items: provider.allianceOptions
+                                            .map((e) => DropdownMenuItem(
+                                          value: e,
+                                          child: Text(
+                                            e,
+                                            style: GoogleFonts.inter(
+                                                fontSize: 16,
+                                                fontWeight:
+                                                FontWeight.w500),
+                                          ),
+                                        ))
+                                            .toList(),
+                                        onChanged: (value) {
+                                          provider.selectedAlliance = value;
+                                          provider.notifyListeners();
+                                        },
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 30),
+
+                                  /// 📥 Download Button
+                                  provider.isLoading
+                                      ? const CircularProgressIndicator()
+                                      : ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.teal,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(12),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14, horizontal: 30),
+                                    ),
+                                    onPressed: () async {
+                                      FocusScope.of(context).unfocus();
+                                      final panchayath = context
+                                          .read<PaymentProvider>()
+                                          .selectedAlliance;
+
+                                      if (provider
+                                          .validateFields(panchayath)) {
+                                        await provider.submitRegistration();
+
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                "Registration successful! Redirecting..."),
+                                            backgroundColor: Colors.green,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    icon: const Icon(
+                                        Icons.download_rounded,
+                                        color: Colors.white),
+                                    label: Text(
+                                      "Download App",
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 18, color: Colors.white),
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 30),
+
+                                  /// 🔖 Version label at very bottom
+                                  Text(
+                                    "v1.0.8",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: Colors.grey.shade500,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              );
                             },
-                            icon: const Icon(Icons.download_rounded, color: Colors.white),
-                            label: Text(
-                              "Download App",
-                              style: GoogleFonts.poppins(fontSize: 18, color: Colors.white),
-                            ),
                           ),
-                        ],
-                      );
-                    },
-                  ),
+                        ),
+                      ),
+                    );
+                  }
                 ),
               ),
             ),
@@ -172,10 +245,12 @@ class AppLinkScreen extends StatelessWidget {
 
   Widget _errorText(String error) => Padding(
     padding: const EdgeInsets.only(top: 6, left: 8),
-    child: Text(error, style: const TextStyle(color: Colors.red, fontSize: 13)),
+    child: Text(
+      error,
+      style: const TextStyle(color: Colors.red, fontSize: 13),
+    ),
   );
 }
-
 
 class CustomTextFormField extends StatelessWidget {
   final TextEditingController controller;
@@ -204,7 +279,9 @@ class CustomTextFormField extends StatelessWidget {
     this.onSaved,
     this.onChanged,
     this.enabled = true,
-    this.hintText, required this.width,  this.inputFormatter,
+    this.hintText,
+    required this.width,
+    this.inputFormatter,
     this.onTap,
     this.textCapitalization = TextCapitalization.none,
   });
@@ -224,7 +301,7 @@ class CustomTextFormField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Label with red asterisk for required fields
+          // Label
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 12, 12, 8),
             child: RichText(
@@ -239,7 +316,7 @@ class CustomTextFormField extends StatelessWidget {
                     ),
                   ),
                   if (isRequired)
-                    TextSpan(
+                    const TextSpan(
                       text: '*',
                       style: TextStyle(
                         color: Colors.red,
@@ -252,18 +329,18 @@ class CustomTextFormField extends StatelessWidget {
             ),
           ),
 
-          // Text input field
+          // Text input
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: TextFormField(
+              onTap: onTap,
               textCapitalization: textCapitalization,
-              inputFormatters:inputFormatter ,
+              inputFormatters: inputFormatter,
               controller: controller,
               keyboardType: keyboardType,
               maxLines: maxLines,
               enabled: enabled,
               onSaved: onSaved,
-              onTap: onTap,
               onChanged: onChanged,
               style: GoogleFonts.inter(
                 fontSize: 18,
@@ -294,13 +371,10 @@ class CustomTextFormField extends StatelessWidget {
       return 'This field is required';
     }
 
-    // Age field validation
     if (label.toLowerCase() == 'age') {
-      if (value != null && value.isNotEmpty) {
-        final age = int.tryParse(value);
-        if (age == null || age < 0 || age > 150) {
-          return 'Please enter a valid age';
-        }
+      final age = int.tryParse(value ?? '');
+      if (age == null || age < 0 || age > 150) {
+        return 'Please enter a valid age';
       }
     }
 
