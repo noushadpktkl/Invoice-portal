@@ -16,7 +16,10 @@ class InvoiceListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<InvoiceFormProvider>(context);
-    var width = MediaQuery.of(context).size.width;
+    var width = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     return Scaffold(
       endDrawer: buildFilterDrawer(context),
@@ -49,7 +52,7 @@ class InvoiceListScreen extends StatelessWidget {
                   final isMobile = constraints.maxWidth < 700;
                   final isTablet = constraints.maxWidth < 1000;
 
-                  return isTablet?
+                  return isTablet ?
 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -66,19 +69,20 @@ class InvoiceListScreen extends StatelessWidget {
                       ),
 
 
-
                       Row(
                         children: [
 
                           InkWell(
-                            onTap: provider.clearAllFilters ,
-                            borderRadius: BorderRadius.circular(8), // optional: adds ripple effect nicely
+                            onTap: provider.clearAllFilters,
+                            borderRadius: BorderRadius.circular(8),
+                            // optional: adds ripple effect nicely
                             child: Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Icon(
                                 Icons.restart_alt_sharp,
                                 size: 24,
-                                color: Colors.black87 , // optional: show disabled color
+                                color: Colors
+                                    .black87, // optional: show disabled color
                               ),
                             ),
                           ),
@@ -98,7 +102,7 @@ class InvoiceListScreen extends StatelessWidget {
                             ),
                           ),
 
-                          SizedBox(width: width*0.02),
+                          SizedBox(width: width * 0.02),
 
                           // Add Invoice Button
                           TextButton(
@@ -107,21 +111,24 @@ class InvoiceListScreen extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => AddInvoiceForm(isEditing: false),
+                                  builder: (_) =>
+                                      AddInvoiceForm(isEditing: false),
                                 ),
                               );
                             },
 
                             style: TextButton.styleFrom(
                               backgroundColor: Colors.yellow,
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 20),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.add,size: 20,color: Colors.black87,),
+                                Icon(
+                                  Icons.add, size: 20, color: Colors.black87,),
                                 Text(
                                   ' Add ',
                                   style: GoogleFonts.poppins(
@@ -138,7 +145,7 @@ class InvoiceListScreen extends StatelessWidget {
                       // Reset Button
 
                     ],
-                  ):
+                  ) :
 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -166,20 +173,26 @@ class InvoiceListScreen extends StatelessWidget {
                               title: 'App Name',
                               items: [
                                 'All Apps',
-                                ...provider.appList.map((app) => app.appName).toList(),
+                                ...provider.appList
+                                    .map((app) => app.appName)
+                                    .toList(),
                               ],
                               onItemSelected: (value) {
                                 if (value == 'All Apps') {
-                                  provider.setAppNameFilter(null); // Clear filter
+                                  provider.setAppNameFilter(
+                                      null); // Clear filter
                                 } else {
-                                  final selectedApp = provider.appList.firstWhere(
+                                  final selectedApp = provider.appList
+                                      .firstWhere(
                                         (app) => app.appName == value,
                                   );
-                                  provider.setAppNameFilter(selectedApp.appName);
+                                  provider.setAppNameFilter(
+                                      selectedApp.appName);
                                 }
                                 provider.applyFilters();
                               },
-                              selectedValue: provider.selectedAppNameFilter ?? 'All Apps',
+                              selectedValue: provider.selectedAppNameFilter ??
+                                  'All Apps',
                               showCheckmark: true,
                               label: 'Select App',
                             ),
@@ -188,19 +201,25 @@ class InvoiceListScreen extends StatelessWidget {
 
                           // Plan Dropdown
                           Padding(
-                            padding: const EdgeInsets.only(top:14),
+                            padding: const EdgeInsets.only(top: 14),
                             child: CommonDropdownPopup(
                               width: 180,
                               buttonHeight: 50,
                               popUpTitle: false,
                               title: 'Plan',
-                              items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
+                              items: [
+                                'All Plans',
+                                ...provider.plansList
+                                    .map((p) => p.planName)
+                                    .toList()
+                              ],
                               onItemSelected: (value) {
-                                provider.setPlanFilter(value == 'All Plans' ? null : value);
+                                provider.setPlanFilter(
+                                    value == 'All Plans' ? null : value);
                                 provider.applyFilters();
-
                               },
-                              selectedValue: provider.selectedPlanFilter ?? 'All Plans',
+                              selectedValue: provider.selectedPlanFilter ??
+                                  'All Plans',
                               showCheckmark: true,
                               label: 'Select Plan',
                             ),
@@ -208,45 +227,48 @@ class InvoiceListScreen extends StatelessWidget {
                           const SizedBox(width: 16),
 
                           // Date Range Picker
-                          buildDateRangeDropdown(context, provider,280),
+                          buildDateRangeDropdown(context, provider, 280),
                         ],
                       ),
 
                       // App Dropdown
 
 
-
                       Row(
                         children: [
                           TextButton(
-                              onPressed:  provider.clearAllFilters ,
+                              onPressed: provider.clearAllFilters,
 
-                              child: Icon(Icons.restart_alt_sharp,size: 30,color: Colors.black87,)
+                              child: Icon(Icons.restart_alt_sharp, size: 30,
+                                color: Colors.black87,)
                           ),
                           const SizedBox(width: 16),
 
                           // Add Invoice Button
                           TextButton(
-                              onPressed: () {
-                                provider.clearForm();
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AddInvoiceForm(isEditing: false),
-                                  ),
-                                );
-                              },
+                            onPressed: () {
+                              provider.clearForm();
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      AddInvoiceForm(isEditing: false),
+                                ),
+                              );
+                            },
 
                             style: TextButton.styleFrom(
                               backgroundColor: Colors.yellow,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 20),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.add,size: 20,color: Colors.black87,),
+                                Icon(
+                                  Icons.add, size: 20, color: Colors.black87,),
                                 Text(
                                   ' Add Invoice',
                                   style: GoogleFonts.poppins(
@@ -264,15 +286,12 @@ class InvoiceListScreen extends StatelessWidget {
 
                     ],
                   );
-              }
+                }
             ),
           ),
 
-
           // 🔹 Divider under AppBar container
           Container(height: 1, color: Colors.grey[200]),
-
-          // 🔹 Content (Invoice List/Grid) - WRAPPED IN EXPANDED
           Expanded(
             child: Consumer<InvoiceFormProvider>(
               builder: (context, invoiceProvider, child) {
@@ -304,70 +323,173 @@ class InvoiceListScreen extends StatelessWidget {
                   },
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                        bool isWide = constraints.maxWidth > 600;
+                        // bool isWide = constraints.maxWidth > 600;
 
-                      if (isWide) {
-                        // 🖥 Grid for Web/Desktop
-                        return GridView.builder(
-                          padding: const EdgeInsets.all(20),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: constraints.maxWidth > 1200 ? 2 : 1,
-                            mainAxisSpacing: 16,
-                            crossAxisSpacing: 16,
-                            mainAxisExtent: 300,
-                          ),
-                          itemCount: invoiceProvider.invoiceList.length +
-                              (invoiceProvider.hasMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index < invoiceProvider.invoiceList.length) {
-                              final invoice = invoiceProvider.invoiceList[index];
-                              return _buildInvoiceCard(invoice, context);
-                            } else {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-                          },
-                        );
-                      } else {
+                      // if (isWide) {
+                      //   // 🖥 Grid for Web/Desktop
+                      //   return GridView.builder(
+                      //     padding: const EdgeInsets.all(20),
+                      //     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      //       crossAxisCount: constraints.maxWidth > 1200 ? 2 : 1,
+                      //       mainAxisSpacing: 16,
+                      //       crossAxisSpacing: 16,
+                      //       mainAxisExtent: 300,
+                      //     ),
+                      //     itemCount: invoiceProvider.invoiceList.length +
+                      //         (invoiceProvider.hasMore ? 1 : 0),
+                      //     itemBuilder: (context, index) {
+                      //       if (index < invoiceProvider.invoiceList.length) {
+                      //         final invoice = invoiceProvider.invoiceList[index];
+                      //         return _buildInvoiceCard(invoice, context);
+                      //       } else {
+                      //         return const Center(
+                      //           child: Padding(
+                      //             padding: EdgeInsets.all(16),
+                      //             child: CircularProgressIndicator(),
+                      //           ),
+                      //         );
+                      //       }
+                      //     },
+                      //   );
+                      // } else {
                         // 📱 List for Mobile
-                        return ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: invoiceProvider.invoiceList.length +
-                              (invoiceProvider.hasMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index < invoiceProvider.invoiceList.length) {
-                              final invoice = invoiceProvider.invoiceList[index];
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildInvoiceCard(invoice, context),
-                              );
-                            } else {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(16),
-                                  child: CircularProgressIndicator(),
+                       return Padding(
+                         padding: const EdgeInsets.only(left: 12.0,right: 12),
+                         child: Column(
+                            children: [
+                              // Table Header
+                              Container(
+                                color: Colors.grey[200],
+                                child: Table(
+                                  border: TableBorder.all(color: Colors.grey),
+                                  columnWidths: const {
+                                    0: FlexColumnWidth(2),
+                                    1: FlexColumnWidth(2.5),
+                                    2: FlexColumnWidth(1.5),
+                                    3: FlexColumnWidth(1.5),
+                                    4: FlexColumnWidth(1.5),
+                                    5: FlexColumnWidth(1.5),
+                                    6: FlexColumnWidth(1.5),
+                                    7: FlexColumnWidth(1.5),
+                                    8: FlexColumnWidth(1),
+                                    9: FlexColumnWidth(1),
+                                  },
+                                  children: [
+                                    TableRow(
+                                      decoration: BoxDecoration(color: Colors.grey[300]),
+                                      children: const [
+                                        _HeaderCell('Name'),
+                                        _HeaderCell('Address'),
+                                        _HeaderCell('Plan'),
+                                        _HeaderCell('App Name'),
+                                        _HeaderCell('Net Amount'),
+                                        _HeaderCell('GST'),
+                                        _HeaderCell('Total Amount'),
+                                        _HeaderCell('Generated Date'),
+                                        _HeaderCell(''),
+                                        _HeaderCell(''),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                              );
-                            }
-                          },
-                        );
-                      }
+                              ),
+
+                              // Table Rows
+                              Expanded(
+                                child: ListView.builder(
+                                  itemCount: invoiceProvider.invoiceList.length +
+                                      (invoiceProvider.hasMore ? 1 : 0),
+                                  itemBuilder: (context, index) {
+                                    if (index < invoiceProvider.invoiceList.length) {
+                                      final invoice = invoiceProvider.invoiceList[index];
+                                      final formattedDate = invoice.addedTime != null
+                                          ? DateFormat('dd/MM/yyyy').format(invoice.addedTime!.toDate())
+                                          : '--';
+
+                                      return Table(
+                                        border: TableBorder.all(color: Colors.grey.shade300),
+                                        columnWidths: const {
+                                          0: FlexColumnWidth(2),
+                                          1: FlexColumnWidth(2.5),
+                                          2: FlexColumnWidth(1.5),
+                                          3: FlexColumnWidth(1.5),
+                                          4: FlexColumnWidth(1.5),
+                                          5: FlexColumnWidth(1.5),
+                                          6: FlexColumnWidth(1.5),
+                                          7: FlexColumnWidth(1.5),
+                                          8: FlexColumnWidth(1),
+                                          9: FlexColumnWidth(1),
+                                        },
+                                        children: [
+                                          TableRow(
+                                            decoration: BoxDecoration(
+                                              color: index % 2 == 0
+                                                  ? Colors.white
+                                                  : Colors.grey[100],
+                                            ),
+                                            children: [
+                                              _DataCell(invoice.name),
+                                              _DataCell(invoice.address),
+                                              _DataCell(invoice.plan.toString()),
+                                              _DataCell(invoice.app.toString()),
+                                              _DataCell(invoice.netAmount.toString()),
+                                              _DataCell(invoice.gst.toString()),
+                                              _DataCell(invoice.totalAmount.toString()),
+                                              _DataCell(formattedDate),
+                                              _ButtonCell(
+                                                label: 'View',
+                                                color: Colors.green,
+                                                onTap: () async {
+                                                  final pdfBytes =
+                                                  await InvoicePdfGenerator.generateOnly(invoice);
+                                                  await Printing.layoutPdf(
+                                                      onLayout: (format) async => pdfBytes);
+                                                },
+                                              ),
+                                              _ButtonCell(
+                                                label: 'Edit',
+                                                color: Colors.blue,
+                                                onTap: () {
+                                                  provider.setControllers(invoice);
+                                                  Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          AddInvoiceForm(invoice: invoice, isEditing: true),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      );
+                                    } else {
+                                      return const Padding(
+                                        padding: EdgeInsets.all(16),
+                                        child: Center(child: CircularProgressIndicator()),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+
+                          ]),
+                       );
                     },
                   ),
                 );
               },
             ),
           ),
+
         ],
       ),
     );
   }
 
-  Widget buildDateRangeDropdown(BuildContext context, InvoiceFormProvider provider,double? width) {
+  Widget buildDateRangeDropdown(BuildContext context,
+      InvoiceFormProvider provider, double? width) {
     return InkWell(
       onTap: () async {
         final result = await showDialog<DateTimeRange>(
@@ -382,7 +504,7 @@ class InvoiceListScreen extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        width: width??280,
+        width: width ?? 280,
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
@@ -399,7 +521,9 @@ class InvoiceListScreen extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: provider.selectedDateRange == null ? Colors.grey[600]! :Color(0xff333333) ,
+                  color: provider.selectedDateRange == null
+                      ? Colors.grey[600]!
+                      : Color(0xff333333),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -412,7 +536,6 @@ class InvoiceListScreen extends StatelessWidget {
   }
 
 
-
   Widget _buildInvoiceCard(InvoiceModel invoice, BuildContext context) {
     var outputDayNode = DateFormat('dd/MM/yyyy');
     String formattedDate = "--";
@@ -423,12 +546,13 @@ class InvoiceListScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color:invoice.appColor?.withOpacity(0.15)?? Colors.white,
+        color: invoice.appColor?.withOpacity(0.15) ?? Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color:  invoice.appColor?.withOpacity(0.08)??Colors.grey[200]!),
+        border: Border.all(
+            color: invoice.appColor?.withOpacity(0.08) ?? Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
-            color:Colors.grey.withOpacity(0.09),
+            color: Colors.grey.withOpacity(0.09),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -456,20 +580,25 @@ class InvoiceListScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () async {
-                      final pdfBytes = await InvoicePdfGenerator.generateOnly(invoice);
-                      await Printing.layoutPdf(onLayout: (format) async => pdfBytes);
+                      final pdfBytes = await InvoicePdfGenerator.generateOnly(
+                          invoice);
+                      await Printing.layoutPdf(
+                          onLayout: (format) async => pdfBytes);
                     },
-                    child: Image.asset('assets/view.png', scale: 3.5, color: Colors.black87),
+                    child: Image.asset(
+                        'assets/view.png', scale: 3.5, color: Colors.black87),
                   ),
                   const SizedBox(width: 16),
                   InkWell(
                     onTap: () {
-                      final provider = Provider.of<InvoiceFormProvider>(context, listen: false);
+                      final provider = Provider.of<InvoiceFormProvider>(
+                          context, listen: false);
                       provider.setControllers(invoice);
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => AddInvoiceForm(invoice: invoice, isEditing: true),
+                          builder: (_) =>
+                              AddInvoiceForm(invoice: invoice, isEditing: true),
                         ),
                       );
                     },
@@ -500,11 +629,12 @@ class InvoiceListScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoItem('Plan', invoice.plan.toString(),null),
+                    _buildInfoItem('Plan', invoice.plan.toString(), null),
                     const SizedBox(height: 11),
-                    _buildInfoItem('App Name', invoice.app.toString(),invoice.appColor),
+                    _buildInfoItem(
+                        'App Name', invoice.app.toString(), invoice.appColor),
                     const SizedBox(height: 11),
-                    _buildInfoItem('Generated Date', formattedDate,null),
+                    _buildInfoItem('Generated Date', formattedDate, null),
                   ],
                 ),
               ),
@@ -512,11 +642,13 @@ class InvoiceListScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _buildInfoItemNumber('Net Amount', invoice.netAmount.toString()),
+                    _buildInfoItemNumber(
+                        'Net Amount', invoice.netAmount.toString()),
                     const SizedBox(height: 11),
                     _buildInfoItemNumber('GST', invoice.gst.toString()),
                     const SizedBox(height: 11),
-                    _buildInfoItemNumber('Total Amount', invoice.totalAmount.toString()),
+                    _buildInfoItemNumber(
+                        'Total Amount', invoice.totalAmount.toString()),
                   ],
                 ),
               ),
@@ -527,7 +659,7 @@ class InvoiceListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoItem(String label, String value,Color? color) {
+  Widget _buildInfoItem(String label, String value, Color? color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -603,7 +735,10 @@ class InvoiceListScreen extends StatelessWidget {
                 buttonHeight: 50,
                 popUpTitle: false,
                 title: 'App Name',
-                items: ['All Apps', ...provider.appList.map((app) => app.appName).toList()],
+                items: [
+                  'All Apps',
+                  ...provider.appList.map((app) => app.appName).toList()
+                ],
                 onItemSelected: (value) {
                   if (value == 'All Apps') {
                     provider.setAppNameFilter(null);
@@ -628,7 +763,10 @@ class InvoiceListScreen extends StatelessWidget {
 
                 popUpTitle: false,
                 title: 'Plan',
-                items: ['All Plans', ...provider.plansList.map((p) => p.planName).toList()],
+                items: [
+                  'All Plans',
+                  ...provider.plansList.map((p) => p.planName).toList()
+                ],
                 onItemSelected: (value) {
                   provider.setPlanFilter(value == 'All Plans' ? null : value);
                   provider.applyFilters();
@@ -640,7 +778,7 @@ class InvoiceListScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Date Range Picker
-              buildDateRangeDropdown(context, provider,200),
+              buildDateRangeDropdown(context, provider, 200),
 
 
             ],
@@ -650,8 +788,63 @@ class InvoiceListScreen extends StatelessWidget {
     );
   }
 
-
-
 }
 
+class _HeaderCell extends StatelessWidget {
+  final String label;
+  const _HeaderCell(this.label);
 
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+class _DataCell extends StatelessWidget {
+  final String text;
+  const _DataCell(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      alignment: Alignment.centerLeft,
+      child: Text(text, style: const TextStyle(color: Colors.black87)),
+    );
+  }
+}
+
+class _ButtonCell extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ButtonCell({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(8),
+        child: Text(
+          label,
+          style: TextStyle(
+              color: color, fontWeight: FontWeight.bold, fontSize: 14),
+        ),
+      ),
+    );
+  }
+}

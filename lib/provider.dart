@@ -405,7 +405,7 @@ class InvoiceFormProvider extends ChangeNotifier {
   List<InvoiceModel> invoiceList = [];
   bool isLoading = false;
   bool hasMore = true;
-  final int pageSize = 5;
+  final int pageSize = 10;
   DocumentSnapshot? lastDocument;
 
 
