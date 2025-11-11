@@ -123,15 +123,14 @@ class InvoiceFormProvider extends ChangeNotifier {
 
  Future<void> userAuthorizedWithToken(String tokenId, BuildContext context,{String? fromPage}) async {
 
-    print(tokenId);
-    print("pkjevnkejfbvkjfehoneNumber");
+
 
     try {
       final value = await FirebaseFirestore.instance
           .collection('ADMINS')
           .where('ID', isEqualTo: tokenId)
           .get();
-
+      print("tokenId -- $tokenId");
       if (value.docs.isNotEmpty) {
         for (var elements in value.docs) {
           Map<String, dynamic> map = elements.data();
