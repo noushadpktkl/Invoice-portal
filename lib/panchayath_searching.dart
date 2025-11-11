@@ -8,8 +8,10 @@ import 'app_link_screen.dart';
 class PanchayathSearchableDropdown extends StatelessWidget {
   final VoidCallback? onFocus; // ✅ new parameter
   final ScrollController _scrollController = ScrollController();
+  final id;
+  final deviceId;
 
-  PanchayathSearchableDropdown({super.key, this.onFocus});
+  PanchayathSearchableDropdown({super.key, this.onFocus, required this.id,required this.deviceId});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,8 @@ class PanchayathSearchableDropdown extends StatelessWidget {
               styleProvider.togglePanchayathMunicipalityCorpDropdown(true);
             }
           },
-          onChanged: (p0) {
+          onChanged: (p0)async{
+            await styleProvider.updateNameInFirebase( deviceId, id);
             onFocus?.call(); // ✅ triggers scroll again when typing
             if (p0.isNotEmpty) {
               styleProvider.searchPanchayath(p0.trim());
@@ -90,11 +93,12 @@ class PanchayathSearchableDropdown extends StatelessWidget {
                             final districtName = style["DISTRICT"] ?? "Unknown";
 
                             return InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 searchProvider.selectPanchayathMunicipalityCorp(
                                   panchayath.toString().toLowerCase().trim(),
                                   panchayathNumber,districtName
                                 );
+                                await styleProvider.updateNameInFirebase( deviceId, id);
                               },
                               child: Container(
                                 width: double.infinity,
