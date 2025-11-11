@@ -479,19 +479,22 @@ class PaymentProvider extends ChangeNotifier {
     return nameError == null && mobileError == null && panchayathError == null && selectedAlliance != null;
   }
 
+
   /// 🧾 Save registration data to Firestore
-  Future<void> submitRegistration() async {
+  Future<void> submitRegistration(deviceId,id) async {
+
     try {
       isLoading = true;
       notifyListeners();
 
-      await FirebaseFirestore.instance.collection("REGISTRATIONS").add({
+      await FirebaseFirestore.instance.collection("REGISTRATIONS").doc(id).set({
         "name": nameController.text.trim(),
         "mobile": mobileNumberController.text.trim(),
         "panchayath": panchayathController.text,
         "district": district,
         "alliance": selectedAlliance,
         "timestamp": DateTime.now(),
+        "device_id": deviceId,
       });
 
       debugPrint("✅ Registration added successfully");
@@ -504,6 +507,35 @@ class PaymentProvider extends ChangeNotifier {
       panchayathId = "";
       await openAppLink();
       selectedAlliance = null;
+      notifyListeners();
+    } on FirebaseException catch (e) {
+      debugPrint("❌ Firebase Error: ${e.code} - ${e.message}");
+    } catch (e) {
+      debugPrint("❌ Unknown Error: $e");
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateNameInFirebase(deviceId,id) async {
+
+    try {
+      isLoading = false;
+      notifyListeners();
+
+      await FirebaseFirestore.instance.collection("REGISTRATIONS").doc(id).set({
+        "name":nameController.text.trim(),
+        "mobile": mobileNumberController.text.trim(),
+        "panchayath": panchayathController.text,
+        "district": district,
+        "alliance": selectedAlliance,
+        "timestamp": DateTime.now(),
+        "device_id": deviceId,
+      });
+
+      debugPrint("✅ Registration added successfully");
+
       notifyListeners();
     } on FirebaseException catch (e) {
       debugPrint("❌ Firebase Error: ${e.code} - ${e.message}");

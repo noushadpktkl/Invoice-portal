@@ -1,9 +1,14 @@
+import 'package:firebase_installations/firebase_installations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'PaymentGateway/PaymentProvider.dart';
 import 'panchayath_searching.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+
 
 class AppLinkScreen extends StatefulWidget {
   const AppLinkScreen({super.key});
@@ -14,6 +19,25 @@ class AppLinkScreen extends StatefulWidget {
 
 class _AppLinkScreenState extends State<AppLinkScreen> {
   final ScrollController _scrollController = ScrollController();
+  var id = DateTime.now().millisecondsSinceEpoch.toString();
+  String? deviceId;
+
+  @override
+  void initState() {
+   // var id = DateTime.now().millisecondsSinceEpoch.toString();
+    super.initState();
+    _getDeviceId();
+  }
+
+  Future<void> _getDeviceId() async {
+    final id = await DeviceIdHelper.getDeviceId();
+
+        setState(() {
+          deviceId = id;
+        });
+        print("DEVICEIDISSSSSSSSSSSSSSSSSSSSS$deviceId");
+
+  }
 
   void _scrollToField(BuildContext context, double offset, {bool extraScroll = false}) {
     Future.delayed(const Duration(milliseconds: 300), () {
@@ -93,6 +117,9 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                     onTap: () {
                                       _scrollToField(context, 100);
                                     },
+                                    onChanged: (value) async {
+                                      await provider.updateNameInFirebase( deviceId, id);
+                                    },
                                   ),
                                   if (provider.nameError != null)
                                     _errorText(provider.nameError!),
@@ -113,6 +140,9 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                     onTap: () {
                                       _scrollToField(context, 200); // ✅ scrolls up when focused
                                     },
+                                    onChanged: (value) async {
+                                      await provider.updateNameInFirebase( deviceId, id);
+                                    },
                                   ),
                                   if (provider.mobileError != null)
                                     _errorText(provider.mobileError!),
@@ -121,6 +151,8 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
 
                                   /// 🏘 Panchayath
                                   PanchayathSearchableDropdown(
+                                    deviceId: deviceId,
+                                    id: id,
                                     onFocus: () {
                                       _scrollToField(context, 250,); // ✅ scroll higher when focusing panchayath
                                     },
@@ -162,8 +194,9 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                           ),
                                         ))
                                             .toList(),
-                                        onChanged: (value) {
+                                        onChanged: (value) async {
                                           provider.selectedAlliance = value;
+                                          await provider.updateNameInFirebase( deviceId, id);
                                           provider.notifyListeners();
                                         },
                                       ),
@@ -193,7 +226,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
 
                                       if (provider
                                           .validateFields(panchayath)) {
-                                        await provider.submitRegistration();
+                                        await provider.submitRegistration(deviceId,id);
 
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
@@ -203,6 +236,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                             backgroundColor: Colors.green,
                                           ),
                                         );
+                                        id = DateTime.now().millisecondsSinceEpoch.toString();
                                       }
                                     },
                                     icon: const Icon(
@@ -379,5 +413,28 @@ class CustomTextFormField extends StatelessWidget {
     }
 
     return null;
+  }
+}
+
+class DeviceIdHelper {
+  static const _key = 'device_id';
+
+  /// Returns a persistent unique ID for this device/browser.
+  static Future<String> getDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? id = prefs.getString(_key);
+
+    if (id == null) {
+      id = const Uuid().v4(); // Generate a random UUID
+      await prefs.setString(_key, id);
+    }
+
+    return id;
+  }
+
+  /// Optional: clear it if you ever need to reset
+  static Future<void> resetDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
   }
 }
