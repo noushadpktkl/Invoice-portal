@@ -22,30 +22,51 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
   var id = DateTime.now().millisecondsSinceEpoch.toString();
   String? deviceId;
 
+  // Keys to track widget positions
+  final GlobalKey _nameKey = GlobalKey();
+  final GlobalKey _mobileKey = GlobalKey();
+  final GlobalKey _panchayathKey = GlobalKey();
+
   @override
   void initState() {
-   // var id = DateTime.now().millisecondsSinceEpoch.toString();
     super.initState();
     _getDeviceId();
   }
 
   Future<void> _getDeviceId() async {
     final id = await DeviceIdHelper.getDeviceId();
-
-        setState(() {
-          deviceId = id;
-        });
-        print("DEVICEIDISSSSSSSSSSSSSSSSSSSSS$deviceId");
-
+    setState(() {
+      deviceId = id;
+    });
+    print("DEVICEIDISSSSSSSSSSSSSSSSSSSSS$deviceId");
   }
 
-  void _scrollToField(BuildContext context, double offset, {bool extraScroll = false}) {
-    Future.delayed(const Duration(milliseconds: 300), () {
-      _scrollController.animateTo(
-        offset + (extraScroll ? 150 : 0),
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOut,
-      );
+  void _scrollToField(GlobalKey key) {
+    // Wait for keyboard to appear
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 400), () {
+        final context = key.currentContext;
+        if (context != null && _scrollController.hasClients) {
+          final box = context.findRenderObject() as RenderBox?;
+          if (box != null) {
+            final position = box.localToGlobal(Offset.zero);
+            final scrollOffset = _scrollController.offset;
+            final viewportHeight = _scrollController.position.viewportDimension;
+
+            // Calculate target position (scroll so field is in upper third of screen)
+            final targetPosition = scrollOffset + position.dy - (viewportHeight * 0.25);
+
+            _scrollController.animateTo(
+              targetPosition.clamp(
+                _scrollController.position.minScrollExtent,
+                _scrollController.position.maxScrollExtent,
+              ),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+            );
+          }
+        }
+      });
     });
   }
 
@@ -58,19 +79,20 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
       canPop: false,
       child: Scaffold(
         backgroundColor: Colors.white,
-        resizeToAvoidBottomInset: true, // ✅ makes screen shift with keyboard
+        resizeToAvoidBottomInset: true,
         body: SafeArea(
           child: GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(), // dismiss keyboard
+            onTap: () => FocusScope.of(context).unfocus(),
             child: Center(
               child: Container(
                 width: isLandscape ? size.width * 0.5 : size.width,
                 padding: const EdgeInsets.all(20),
-                child:LayoutBuilder(
-                    builder: (context, constraints) {
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
                     return SingleChildScrollView(
                       controller: _scrollController,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      physics: const ClampingScrollPhysics(),
                       padding: EdgeInsets.only(
                         bottom: MediaQuery.of(context).viewInsets.bottom + 50,
                       ),
@@ -110,15 +132,16 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
 
                                   /// 🧍 Name
                                   CustomTextFormField(
+                                    key: _nameKey,
                                     controller: provider.nameController,
                                     label: "Name",
                                     isRequired: true,
                                     width: double.infinity,
                                     onTap: () {
-                                      _scrollToField(context, 100);
+                                      _scrollToField(_nameKey);
                                     },
                                     onChanged: (value) async {
-                                      await provider.updateNameInFirebase( deviceId, id);
+                                      await provider.updateNameInFirebase(deviceId, id);
                                     },
                                   ),
                                   if (provider.nameError != null)
@@ -128,6 +151,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
 
                                   /// 📞 Mobile Number
                                   CustomTextFormField(
+                                    key: _mobileKey,
                                     controller: provider.mobileNumberController,
                                     label: "Mobile Number",
                                     isRequired: true,
@@ -138,10 +162,10 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                     keyboardType: TextInputType.phone,
                                     width: double.infinity,
                                     onTap: () {
-                                      _scrollToField(context, 200); // ✅ scrolls up when focused
+                                      _scrollToField(_mobileKey);
                                     },
                                     onChanged: (value) async {
-                                      await provider.updateNameInFirebase( deviceId, id);
+                                      await provider.updateNameInFirebase(deviceId, id);
                                     },
                                   ),
                                   if (provider.mobileError != null)
@@ -150,12 +174,15 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                   const SizedBox(height: 16),
 
                                   /// 🏘 Panchayath
-                                  PanchayathSearchableDropdown(
-                                    deviceId: deviceId,
-                                    id: id,
-                                    onFocus: () {
-                                      _scrollToField(context, 250,); // ✅ scroll higher when focusing panchayath
-                                    },
+                                  Container(
+                                    key: _panchayathKey,
+                                    child: PanchayathSearchableDropdown(
+                                      deviceId: deviceId,
+                                      id: id,
+                                      onFocus: () {
+                                        _scrollToField(_panchayathKey);
+                                      },
+                                    ),
                                   ),
                                   if (provider.panchayathError != null)
                                     _errorText(provider.panchayathError!),
@@ -168,8 +195,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 16, vertical: 4),
                                     decoration: BoxDecoration(
-                                      border:
-                                      Border.all(color: Colors.grey.shade300),
+                                      border: Border.all(color: Colors.grey.shade300),
                                       borderRadius: BorderRadius.circular(12),
                                       color: Colors.grey.shade50,
                                     ),
@@ -196,7 +222,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                             .toList(),
                                         onChanged: (value) async {
                                           provider.selectedAlliance = value;
-                                          await provider.updateNameInFirebase( deviceId, id);
+                                          await provider.updateNameInFirebase(deviceId, id);
                                           provider.notifyListeners();
                                         },
                                       ),
@@ -224,9 +250,8 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                           .read<PaymentProvider>()
                                           .selectedAlliance;
 
-                                      if (provider
-                                          .validateFields(panchayath)) {
-                                        await provider.submitRegistration(deviceId,id);
+                                      if (provider.validateFields(panchayath)) {
+                                        await provider.submitRegistration(deviceId, id);
 
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
@@ -236,11 +261,12 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                                             backgroundColor: Colors.green,
                                           ),
                                         );
-                                        id = DateTime.now().millisecondsSinceEpoch.toString();
+                                        id = DateTime.now()
+                                            .millisecondsSinceEpoch
+                                            .toString();
                                       }
                                     },
-                                    icon: const Icon(
-                                        Icons.download_rounded,
+                                    icon: const Icon(Icons.download_rounded,
                                         color: Colors.white),
                                     label: Text(
                                       "Download App",
@@ -267,7 +293,7 @@ class _AppLinkScreenState extends State<AppLinkScreen> {
                         ),
                       ),
                     );
-                  }
+                  },
                 ),
               ),
             ),
@@ -415,7 +441,6 @@ class CustomTextFormField extends StatelessWidget {
     return null;
   }
 }
-
 class DeviceIdHelper {
   static const _key = 'device_id';
 
