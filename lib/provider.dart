@@ -91,8 +91,8 @@ class InvoiceFormProvider extends ChangeNotifier {
           await pref.setString("phone", phone);
           await pref.setString("name", name);
           await pref.setString("id", id);
-
-          fetchInvoices();
+          fetchInitialInvoices();
+          // fetchInvoices();
           fetchPlans();
 
 
@@ -147,7 +147,8 @@ class InvoiceFormProvider extends ChangeNotifier {
 
           // Reset pagination before fetching
           resetPagination();
-          await fetchInvoices(); // Initial load
+          await fetchInitialInvoices(); // Initial load
+          // await fetchInvoicesAtPage(0); // Initial load
           await fetchPlans();
 
          if(fromPage=='invoice') {
@@ -405,7 +406,6 @@ class InvoiceFormProvider extends ChangeNotifier {
   List<InvoiceModel> invoiceList = [];
   bool isLoading = false;
   bool hasMore = true;
-  final int pageSize = 10;
   DocumentSnapshot? lastDocument;
 
 
@@ -456,113 +456,433 @@ class InvoiceFormProvider extends ChangeNotifier {
     _selectedPlanFilter = null;
     notifyListeners();
     resetPagination();
-    fetchInvoices();
+    fetchInitialInvoices();
+    // fetchInvoicesAtPage(0);
   }
 
 
   void applyFilters() {
     resetPagination();
-    fetchInvoices();
+    fetchInitialInvoices();
+  }
+
+  int currentPage = 0;
+  int totalPages = 1;
+  final int pageSize = 15;
+  List<DocumentSnapshot> pageCursors = []; // 🔹 stores last doc of each page
+
+  // 🔹 Pagination variables
+  List<List<DocumentSnapshot>> invoicePages = [];
+  int invoiceCurrentPageIndex = 0;
+  DocumentSnapshot? invoiceLastDocument;
+  int invoiceDocCount = 0;
+  final int invoicePageSize = 25;
+
+  bool isLoadingInvoices = false;
+
+  Future<void> fetchInitialInvoices() async {
+    if (isLoadingInvoices) return;
+    isLoadingInvoices = true;
+    notifyListeners();
+
+    invoicePages.clear();
+    invoiceCurrentPageIndex = 0;
+    invoiceLastDocument = null;
+    invoiceDocCount = 0;
+    invoiceList.clear();
+
+    try {
+      Query baseQuery = FirebaseFirestore.instance
+          .collection('INVOICE_PORTAL')
+          .orderBy('ADDED_TIME', descending: true);
+
+      // 🔹 Apply filters
+      if (_selectedDateRange != null) {
+        final startOfDay = DateTime(
+          _selectedDateRange!.start.year,
+          _selectedDateRange!.start.month,
+          _selectedDateRange!.start.day,
+        );
+        final endOfDay = DateTime(
+          _selectedDateRange!.end.year,
+          _selectedDateRange!.end.month,
+          _selectedDateRange!.end.day,
+          23, 59, 59,
+        );
+
+        baseQuery = baseQuery
+            .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+      }
+
+      if (_selectedFilteredAppName != null &&
+          _selectedFilteredAppName!.isNotEmpty &&
+          _selectedFilteredAppName != 'All Apps') {
+        baseQuery = baseQuery.where('APP', isEqualTo: _selectedFilteredAppName);
+      }
+
+      if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+        baseQuery = baseQuery.where('PLAN', isEqualTo: _selectedPlanFilter);
+      }
+
+      // 🔹 Fetch total count once
+      final countSnap = await baseQuery.count().get();
+      invoiceDocCount = countSnap.count ?? 0;
+
+      // 🔹 Initial fetch
+      Query query = baseQuery.limit(invoicePageSize);
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        invoicePages = [snapshot.docs];
+        invoiceCurrentPageIndex = 0;
+        invoiceLastDocument = snapshot.docs.last;
+        processFetchedInvoices(snapshot.docs);
+      } else {
+        invoiceList.clear();
+      }
+
+      print("✅ Initial invoices loaded: ${invoiceList.length}");
+    } catch (e, st) {
+      print("❌ Error fetching initial invoices: $e");
+      print(st);
+    } finally {
+      isLoadingInvoices = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchNextInvoices() async {
+    if (isLoadingInvoices || invoiceLastDocument == null) return;
+    isLoadingInvoices = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = FirebaseFirestore.instance
+          .collection('INVOICE_PORTAL')
+          .orderBy('ADDED_TIME', descending: true);
+
+      // 🔹 Apply filters again
+      if (_selectedDateRange != null) {
+        final startOfDay = DateTime(
+          _selectedDateRange!.start.year,
+          _selectedDateRange!.start.month,
+          _selectedDateRange!.start.day,
+        );
+        final endOfDay = DateTime(
+          _selectedDateRange!.end.year,
+          _selectedDateRange!.end.month,
+          _selectedDateRange!.end.day,
+          23, 59, 59,
+        );
+
+        baseQuery = baseQuery
+            .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+      }
+
+      if (_selectedFilteredAppName != null &&
+          _selectedFilteredAppName!.isNotEmpty &&
+          _selectedFilteredAppName != 'All Apps') {
+        baseQuery = baseQuery.where('APP', isEqualTo: _selectedFilteredAppName);
+      }
+
+      if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+        baseQuery = baseQuery.where('PLAN', isEqualTo: _selectedPlanFilter);
+      }
+
+      Query query = baseQuery.limit(invoicePageSize);
+
+      if (invoiceLastDocument != null) {
+        query = query.startAfterDocument(invoiceLastDocument!);
+      }
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        invoicePages.add(snapshot.docs);
+        invoiceLastDocument = snapshot.docs.last;
+
+        // 👇 ADD THIS
+        invoiceCurrentPageIndex = invoicePages.length - 1;
+        processFetchedInvoices(snapshot.docs);
+
+        print("✅ Fetched next page: ${invoicePages.length}");
+      } else {
+        print("⚠️ No more invoices found");
+      }
+    } catch (e, st) {
+      print("❌ Error fetching next invoices: $e");
+      print(st);
+    } finally {
+      isLoadingInvoices = false;
+      notifyListeners();
+    }
+  }
+  void processFetchedInvoices(List<DocumentSnapshot> docs) {
+    invoiceList.clear();
+    int sl = invoiceCurrentPageIndex * invoicePageSize + 1;
+
+    for (int i = 0; i < docs.length; i++) {
+      DocumentSnapshot doc = docs[i];
+      invoiceList.add(InvoiceModel.fromMap(doc.data() as Map<String, dynamic>));
+    }
+
+    notifyListeners();
+  }
+  Future<void> fetchInvoicesAtPage(int pageIndex) async {
+    if (pageIndex < 0 || pageIndex >= (invoiceDocCount / invoicePageSize).ceil()) return;
+
+    if (pageIndex < invoicePages.length) {
+      invoiceCurrentPageIndex = pageIndex;
+      processFetchedInvoices(invoicePages[pageIndex]);
+      return;
+    }
+
+    await fetchNextInvoices();
   }
 
 
-  Future<void> fetchInvoices({bool loadMore = false}) async {
+/*  Future<void> fetchInvoices({int page = 0}) async {
     if (isLoading) return;
-
-    // Reset pagination if not loading more (initial load)
-    if (!loadMore) {
-      _invoiceDocs.clear();
-      invoiceList.clear();
-      lastDocument = null;
-      hasMore = true;
-    }
-
-    // Check hasMore only for loadMore case
-    if (loadMore && !hasMore) return;
 
     isLoading = true;
     notifyListeners();
 
-    Query query = FirebaseFirestore.instance
-        .collection('INVOICE_PORTAL')
-        .orderBy('ADDED_TIME', descending: true);
-
-    // Apply date range filter
-    if (_selectedDateRange != null) {
-      final startOfDay = DateTime(
-        _selectedDateRange!.start.year,
-        _selectedDateRange!.start.month,
-        _selectedDateRange!.start.day,
-      );
-      final endOfDay = DateTime(
-        _selectedDateRange!.end.year,
-        _selectedDateRange!.end.month,
-        _selectedDateRange!.end.day,
-        23,
-        59,
-        59,
-      );
-
-      query = query
-          .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-    }
-
-    // Apply app name filter
-    // if (_selectedFilteredAppName != null && _selectedFilteredAppName!.isNotEmpty) {
-    //   query = query.where('APP', isEqualTo: _selectedFilteredAppName);
-    // }
-    if (_selectedFilteredAppName != null &&
-        _selectedFilteredAppName!.isNotEmpty &&
-        _selectedFilteredAppName != 'All Apps') {
-      query = query.where('APP', isEqualTo: _selectedFilteredAppName);
-    }
-
-    // Apply plan filter
-    if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
-      query = query.where('PLAN', isEqualTo: _selectedPlanFilter);
-    }
-
-    // Apply limit AFTER all filters
-    query = query.limit(pageSize);
-
-    // Apply pagination cursor
-    if (lastDocument != null && loadMore) {
-      query = query.startAfterDocument(lastDocument!);
-    }
-
     try {
+      Query query = FirebaseFirestore.instance
+          .collection('INVOICE_PORTAL')
+          .orderBy('ADDED_TIME', descending: true);
+
+      // Apply filters
+      if (_selectedDateRange != null) {
+        final startOfDay = DateTime(
+          _selectedDateRange!.start.year,
+          _selectedDateRange!.start.month,
+          _selectedDateRange!.start.day,
+        );
+        final endOfDay = DateTime(
+          _selectedDateRange!.end.year,
+          _selectedDateRange!.end.month,
+          _selectedDateRange!.end.day,
+          23, 59, 59,
+        );
+
+        query = query
+            .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+      }
+
+      if (_selectedFilteredAppName != null &&
+          _selectedFilteredAppName!.isNotEmpty &&
+          _selectedFilteredAppName != 'All Apps') {
+        query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+      }
+
+      if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+        query = query.where('PLAN', isEqualTo: _selectedPlanFilter);
+      }
+
+      // Pagination
+      query = query.limit(pageSize);
+      if (page > 0 && lastDocuments.containsKey(page - 1)) {
+        query = query.startAfterDocument(lastDocuments[page - 1]!);
+      }
+
       final snapshot = await query.get();
 
+      // Convert to models
+      invoiceList = snapshot.docs
+          .map((doc) => InvoiceModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      // Store last document
       if (snapshot.docs.isNotEmpty) {
-        lastDocument = snapshot.docs.last;
-        _invoiceDocs.addAll(snapshot.docs);
-
-        invoiceList.addAll(snapshot.docs.map((doc) {
-          return InvoiceModel.fromMap(doc.data() as Map<String, dynamic>);
-        }).toList());
-
-        if (snapshot.docs.length < pageSize) {
-          hasMore = false;
-        }
-      } else {
-        hasMore = false;
+        lastDocuments[page] = snapshot.docs.last;
       }
+
+      // Update page index
+      currentPage = page;
+
+      // 🔹 Get total count only once (for pagination buttons)
+      if (totalInvoices == 0) {
+        final countSnap = await FirebaseFirestore.instance
+            .collection('INVOICE_PORTAL')
+            .count()
+            .get();
+        totalInvoices = countSnap.count ?? 0;
+      }
+
+      print("✅ Loaded page: ${page + 1}");
+      print("Invoices fetched: ${invoiceList.length}");
+      print("Total invoices: $totalInvoices");
     } catch (e) {
-      print("Error fetching invoices: $e");
-      // Show error to user
-      debugPrint("Firestore Error: $e");
+      debugPrint("Error fetching invoices: $e");
     }
 
     isLoading = false;
     notifyListeners();
-  }
+  }*/
+
+  // Future<void> fetchInvoices({int page = 0}) async {
+  //   if (isLoading) return;
+  //
+  //   isLoading = true;
+  //   notifyListeners();
+  //
+  //   Query query = FirebaseFirestore.instance
+  //       .collection('INVOICE_PORTAL')
+  //       .orderBy('ADDED_TIME', descending: true);
+  //
+  //   // Apply filters
+  //   if (_selectedDateRange != null) {
+  //     final startOfDay = DateTime(_selectedDateRange!.start.year,
+  //         _selectedDateRange!.start.month, _selectedDateRange!.start.day);
+  //     final endOfDay = DateTime(_selectedDateRange!.end.year,
+  //         _selectedDateRange!.end.month, _selectedDateRange!.end.day, 23, 59, 59);
+  //     query = query
+  //         .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+  //         .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+  //   }
+  //
+  //   if (_selectedFilteredAppName != null &&
+  //       _selectedFilteredAppName!.isNotEmpty &&
+  //       _selectedFilteredAppName != 'All Apps') {
+  //     query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+  //   }
+  //
+  //   if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+  //     query = query.where('PLAN', isEqualTo: _selectedPlanFilter);
+  //   }
+  //
+  //   try {
+  //     // ✅ Fetch all filtered docs
+  //     final allSnapshot = await query.get();
+  //
+  //     // ✅ Total count
+  //     totalInvoices = allSnapshot.docs.length;
+  //
+  //     // ✅ Slice the page
+  //     final startIndex = page * pageSize;
+  //     final endIndex = (startIndex + pageSize) > totalInvoices
+  //         ? totalInvoices
+  //         : (startIndex + pageSize);
+  //
+  //     final pageDocs = allSnapshot.docs.sublist(startIndex, endIndex);
+  //
+  //     // Map to model
+  //     invoiceList = pageDocs.map((doc) {
+  //       return InvoiceModel.fromMap(doc.data() as Map<String, dynamic>);
+  //     }).toList();
+  //
+  //     currentPage = page;
+  //   } catch (e) {
+  //     debugPrint("Error fetching invoices: $e");
+  //   }
+  //
+  //   isLoading = false;
+  //   notifyListeners();
+  // }
+
+
+  // Future<void> fetchInvoices({bool loadMore = false}) async {
+  //   if (isLoading) return;
+  //
+  //   // Reset pagination if not loading more (initial load)
+  //   if (!loadMore) {
+  //     _invoiceDocs.clear();
+  //     invoiceList.clear();
+  //     lastDocument = null;
+  //     hasMore = true;
+  //   }
+  //
+  //   // Check hasMore only for loadMore case
+  //   if (loadMore && !hasMore) return;
+  //
+  //   isLoading = true;
+  //   notifyListeners();
+  //
+  //   Query query = FirebaseFirestore.instance
+  //       .collection('INVOICE_PORTAL')
+  //       .orderBy('ADDED_TIME', descending: true);
+  //
+  //   // Apply date range filter
+  //   if (_selectedDateRange != null) {
+  //     final startOfDay = DateTime(
+  //       _selectedDateRange!.start.year,
+  //       _selectedDateRange!.start.month,
+  //       _selectedDateRange!.start.day,
+  //     );
+  //     final endOfDay = DateTime(
+  //       _selectedDateRange!.end.year,
+  //       _selectedDateRange!.end.month,
+  //       _selectedDateRange!.end.day,
+  //       23,
+  //       59,
+  //       59,
+  //     );
+  //
+  //     query = query
+  //         .where('ADDED_TIME', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+  //         .where('ADDED_TIME', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+  //   }
+  //
+  //   // Apply app name filter
+  //   // if (_selectedFilteredAppName != null && _selectedFilteredAppName!.isNotEmpty) {
+  //   //   query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+  //   // }
+  //   if (_selectedFilteredAppName != null &&
+  //       _selectedFilteredAppName!.isNotEmpty &&
+  //       _selectedFilteredAppName != 'All Apps') {
+  //     query = query.where('APP', isEqualTo: _selectedFilteredAppName);
+  //   }
+  //
+  //   // Apply plan filter
+  //   if (_selectedPlanFilter != null && _selectedPlanFilter!.isNotEmpty) {
+  //     query = query.where('PLAN', isEqualTo: _selectedPlanFilter);
+  //   }
+  //
+  //   // Apply limit AFTER all filters
+  //   query = query.limit(pageSize);
+  //
+  //   // Apply pagination cursor
+  //   if (lastDocument != null && loadMore) {
+  //     query = query.startAfterDocument(lastDocument!);
+  //   }
+  //
+  //   try {
+  //     final snapshot = await query.get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       lastDocument = snapshot.docs.last;
+  //       _invoiceDocs.addAll(snapshot.docs);
+  //
+  //       invoiceList.addAll(snapshot.docs.map((doc) {
+  //         return InvoiceModel.fromMap(doc.data() as Map<String, dynamic>);
+  //       }).toList());
+  //
+  //       if (snapshot.docs.length < pageSize) {
+  //         hasMore = false;
+  //       }
+  //     } else {
+  //       hasMore = false;
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching invoices: $e");
+  //     // Show error to user
+  //     debugPrint("Firestore Error: $e");
+  //   }
+  //
+  //   isLoading = false;
+  //   notifyListeners();
+  // }
 
   void resetPagination() {
     _invoiceDocs.clear();
     invoiceList.clear();
     lastDocument = null;
     hasMore = true;
+    invoicePages.clear();
+    invoiceCurrentPageIndex = 0;
     notifyListeners();
   }
 
