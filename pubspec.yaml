@@ -55,7 +55,12 @@ dependencies:
   flutter_svg: ^2.2.1
   algolia_client_search: ^1.36.1
   shimmer: ^3.0.0
-  number_pagination: ^1.1.6
+  syncfusion_flutter_xlsio: ^23.1.43
+  excel: ^4.0.6
+  path_provider: ^2.1.1
+  open_file: ^3.3.3
+  universal_html: ^2.2.4
+#  number_pagination: ^1.1.6
 
 
 

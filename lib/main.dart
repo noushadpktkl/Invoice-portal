@@ -17,29 +17,29 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize Firebase
-  await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: "AIzaSyD47hfSSrw2oSVHhLAzZlSRkfvx0KA8RVM",
-      authDomain: "polster-2k25.firebaseapp.com",
-      databaseURL: "https://polster-2k25-default-rtdb.firebaseio.com",
-      projectId: "polster-2k25",
-      storageBucket: "polster-2k25.firebasestorage.app",
-      messagingSenderId: "988830094117",
-      appId: "1:988830094117:web:94f441cdc153d14391c0cc",
-      measurementId: "G-3ENBT5R6P9",
-    ),
-  );
   // await Firebase.initializeApp(
   //   options: const FirebaseOptions(
-  //       apiKey: "AIzaSyDU7NsLz8Ns8uELRf-Dg9nuIy0kHm7WrM4",
-  //       authDomain: "positron-registration.firebaseapp.com",
-  //       projectId: "positron-registration",
-  //       storageBucket: "positron-registration.firebasestorage.app",
-  //       messagingSenderId: "329705105259",
-  //       appId: "1:329705105259:web:0a490b677c21a0839bce2e",
-  //       measurementId: "G-K8S1CSGPGK"
+  //     apiKey: "AIzaSyD47hfSSrw2oSVHhLAzZlSRkfvx0KA8RVM",
+  //     authDomain: "polster-2k25.firebaseapp.com",
+  //     databaseURL: "https://polster-2k25-default-rtdb.firebaseio.com",
+  //     projectId: "polster-2k25",
+  //     storageBucket: "polster-2k25.firebasestorage.app",
+  //     messagingSenderId: "988830094117",
+  //     appId: "1:988830094117:web:94f441cdc153d14391c0cc",
+  //     measurementId: "G-3ENBT5R6P9",
   //   ),
   // );
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+        apiKey: "AIzaSyDU7NsLz8Ns8uELRf-Dg9nuIy0kHm7WrM4",
+        authDomain: "positron-registration.firebaseapp.com",
+        projectId: "positron-registration",
+        storageBucket: "positron-registration.firebasestorage.app",
+        messagingSenderId: "329705105259",
+        appId: "1:329705105259:web:0a490b677c21a0839bce2e",
+        measurementId: "G-K8S1CSGPGK"
+    ),
+  );
   // Optional: initialize analytics
   FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   final params = Uri.base.queryParameters;
@@ -70,9 +70,9 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
-        // home: RegistrationListPage(),
+        home: RegistrationListPage(),
         // home: AppLinkScreen(),
-        home:SplashScreen(),
+        // home:SplashScreen(),
       ),
     );
   }
